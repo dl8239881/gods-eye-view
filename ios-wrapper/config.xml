@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.dylanlang.godseyeview" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>ISFNTIR SKY</name>
+    <description>Live spatial intelligence on an interactive globe.</description>
+    <author href="https://github.com/dl8239881/gods-eye-view">
+        Dylan Lang
+    </author>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <platform name="ios">
+        <icon src="resources/icon-180.png" width="180" height="180" />
+        <icon src="resources/icon-192.png" width="192" height="192" />
+        <icon src="resources/icon-512.png" width="512" height="512" />
+        <config-file target="*-Info.plist" parent="NSMicrophoneUsageDescription">
+            <string>ISFNTIR SKY uses the microphone for optional voice control.</string>
+        </config-file>
+    </platform>
+</widget>
