@@ -70,11 +70,19 @@ function openSkyRateLimitCooldownMs(upstream) {
  * @param {Record<string, string>} headers Request headers.
  * @returns {Promise<{upstream: Response, body: string}>}
  */
-async function fetchOpenSkyStates(headers) {
+async function fetchOpenSkyStates(headers, lat, lon) {
+  let url = OPENSKY_STATES_URL;
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    const lamin = Math.max(-90, lat - 15).toFixed(2);
+    const lamax = Math.min(90, lat + 15).toFixed(2);
+    const lomin = Math.max(-180, lon - 15).toFixed(2);
+    const lomax = Math.min(180, lon + 15).toFixed(2);
+    url = `${OPENSKY_STATES_URL}&lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
+  }
   for (let attempt = 1; ; attempt++) {
     try {
       const signal = AbortSignal.timeout(OPENSKY_ATTEMPT_TIMEOUT_MS);
-      const upstream = await fetch(OPENSKY_STATES_URL, { headers, signal });
+      const upstream = await fetch(url, { headers, signal });
       if (upstream.status === 429 || upstream.status >= 500) {
         // Start the cooldown from the headers and drop the rejected body
         // unread, so a stalled or oversized 429 body cannot skip it.
@@ -598,7 +606,9 @@ export function openSkyProxy() {
 
         const refresh = coalesceProxyRequest(
           _openskySnapshotInFlight,
-          'global',
+          Number.isFinite(latitude) && Number.isFinite(longitude)
+            ? `bbox:${latitude.toFixed(1)},${longitude.toFixed(1)}`
+            : 'global',
           async () => {
             const headers = { Accept: 'application/json' };
             let usedMode = 'anon';
@@ -635,7 +645,11 @@ export function openSkyProxy() {
               }
             }
 
-            const { upstream, body } = await fetchOpenSkyStates(headers);
+            const { upstream, body } = await fetchOpenSkyStates(
+              headers,
+              latitude,
+              longitude,
+            );
 
             const sourceEpochMs = upstream.ok
               ? openSkySourceEpochMs(body)
