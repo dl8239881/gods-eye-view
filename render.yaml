@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: isfntir-sky
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEV_KEY_SETUP_TRUSTED_PEERS
+        value: none

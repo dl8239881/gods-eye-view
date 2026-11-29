@@ -5,8 +5,16 @@ import {
 } from './overlay.js';
 import { BASE_CABLE_COLOR, BASE_LANDING_COLOR } from './policy.js';
 
-export function createState({ sweepClock, overlayHost }) {
+export function createState({ sweepClock, overlayHost, detail = 'full' }) {
   const state = {};
+
+  /**
+   * 'full' builds the 2,629 reference stems and their label cohort; 'reduced'
+   * keeps the cable lines and landing points (still pickable) but skips the
+   * stems. Phones use the reduced path: the stem collection roughly doubles
+   * the entity count and was the likeliest cause of the iOS memory crash.
+   */
+  state._detail = detail === 'reduced' ? 'reduced' : 'full';
 
   state._viewer = null;
 

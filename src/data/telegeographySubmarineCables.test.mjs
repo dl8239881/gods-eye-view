@@ -1293,6 +1293,7 @@ test('destroy mid-load stays clean and a re-enabled layer reloads exactly once',
 async function createRealCableLayerHarness({
   source,
   mapStackEventTarget = null,
+  detail,
 } = {}) {
   const hostCalls = [];
   // The sweep gate's motion-fallback clock is FROZEN here and advanced only by
@@ -1312,6 +1313,7 @@ async function createRealCableLayerHarness({
     ...(source ? { source } : {}),
     mapStackEventTarget,
     sweepClock: () => clockMs,
+    ...(detail ? { detail } : {}),
   });
 
   const listeners = { preRender: new Set(), moveEnd: new Set() };
@@ -1492,6 +1494,36 @@ test('a real enabled cable layer publishes host entries and has zero native labe
     0,
     'destroy must remove every data source',
   );
+});
+
+test('reduced detail keeps cable lines but skips the reference stems', async () => {
+  const env = await createRealCableLayerHarness({ detail: 'reduced' });
+  env.raiseSweep();
+
+  const referenceSource = env.dataSources.find((ds) =>
+    /References/.test(ds.name || ''),
+  );
+  assert.ok(referenceSource, 'reference data source must still exist');
+  assert.equal(
+    referenceSource.entities.values.length,
+    0,
+    'phones must not build the 2,629 stem entities',
+  );
+
+  const cableSource = env.dataSources.find((ds) =>
+    /Submarine Cables/.test(ds.name || ''),
+  );
+  assert.ok(cableSource, 'cable lines must still render');
+  assert.ok(cableSource.entities.values.length > 0);
+
+  assert.equal(
+    env.layer.getStats().referenceLabelCount,
+    0,
+    'no stems means no cable reference labels to publish',
+  );
+
+  env.layer.destroy(env.viewer);
+  assert.equal(env.dataSources.length, 0);
 });
 
 test('stems never rebuild mid-drag; exactly one rebuild lands on moveEnd', async () => {

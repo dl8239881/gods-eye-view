@@ -168,6 +168,7 @@ export function createIngestion({ state, parts, source }) {
         });
         if (cableReferences.has(index)) return;
         cableReferences.add(index);
+        if (state._detail === 'reduced') return;
         parts.rendering.addReferenceStem({
           reference,
           label: featureLabel(feature),
@@ -196,6 +197,7 @@ export function createIngestion({ state, parts, source }) {
         });
         if (landingReferences.has(index)) return;
         landingReferences.add(index);
+        if (state._detail === 'reduced') return;
         parts.rendering.addReferenceStem({
           reference,
           label: featureLabel(feature),

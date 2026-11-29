@@ -1,0 +1,480 @@
+/* ═══════════════════════════════════════════════
+   LIQUID GLASS — app-like chrome polish
+   Loaded after mobile-shell.css so it can refine the phone shell, the
+   floating chrome and every glass surface without moving their layout.
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --lg-blur: 30px;
+  --lg-saturate: 1.7;
+  --lg-tint: rgba(16, 22, 31, 0.54);
+  --lg-tint-strong: rgba(12, 17, 25, 0.76);
+  --lg-stroke: rgba(255, 255, 255, 0.16);
+  --lg-stroke-soft: rgba(255, 255, 255, 0.075);
+  --lg-sheen: rgba(255, 255, 255, 0.2);
+  --lg-radius: 22px;
+  --lg-radius-lg: 28px;
+  --lg-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  --lg-inset:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32);
+}
+
+/* ── Native-app touch behaviour ───────────────────────────────────────────
+   Double-tap zoom, long-press callouts and accidental text selection are the
+   three things that make the installed app feel like a web page. Pinch zoom
+   is disabled by the viewport and the Cordova preference; these rules stop
+   the rest without taking text selection away from fields and error text. */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'],
+pre,
+code,
+.selectable-text,
+#gev-voice-control[data-status='error'] #gev-voice-detail,
+#global-loading-status[data-state='last-known'] #global-loading-detail {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button,
+a,
+[role='button'],
+[role='tab'],
+.mobile-tab {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* iOS zooms a page when a focused field's text is under 16px. The compact
+   desktop sizes stay; phones get a readable field that never zooms the app. */
+@media (max-width: 720px) {
+  body.mobile-shell
+    :is(
+      input:not([type='range']):not([type='checkbox']):not([type='radio']):not(
+          [type='button']
+        ):not([type='submit']),
+      select,
+      textarea
+    ) {
+    font-size: 16px !important;
+  }
+}
+
+/* ── Top-edge watermark ───────────────────────────────────────────────────
+   A slim status strip, not a panel: it names the backend state, the build and
+   the handle, and never takes a tap. The phone shell gives it its own row by
+   moving the logo and globe actions down a little. */
+#app-watermark {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 180;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 12px 5px;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 8, 13, 0.62) 0%,
+    rgba(4, 8, 13, 0.18) 70%,
+    rgba(4, 8, 13, 0) 100%
+  );
+  color: rgba(214, 233, 240, 0.62);
+  font: 500 9px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+#app-watermark .aw-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffcf6a;
+  box-shadow: 0 0 7px currentColor;
+  color: #ffcf6a;
+}
+
+#app-watermark[data-status='online'] .aw-dot {
+  background: #5cffc6;
+  color: #5cffc6;
+}
+
+#app-watermark[data-status='offline'] .aw-dot {
+  background: #ff7a6e;
+  color: #ff7a6e;
+}
+
+#app-watermark .aw-status {
+  color: rgba(214, 233, 240, 0.7);
+}
+
+#app-watermark[data-status='online'] .aw-status {
+  color: #8ef7d6;
+}
+
+#app-watermark[data-status='offline'] .aw-status {
+  color: #ffb0a7;
+}
+
+#app-watermark .aw-sep {
+  opacity: 0.35;
+}
+
+#app-watermark .aw-version,
+#app-watermark .aw-handle {
+  color: rgba(232, 234, 237, 0.74);
+  letter-spacing: 0.12em;
+}
+
+body.mobile-shell #app-watermark {
+  gap: 5px;
+  padding: calc(env(safe-area-inset-top, 0px) + 3px) 10px 4px;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+}
+
+/* The watermark owns the first row on a phone; the logo and globe actions
+   start below it, and the compact HUD readout clears the taller logo. */
+body.mobile-shell #title-bar,
+body.mobile-shell #top-center-actions {
+  top: calc(var(--mobile-top-inset) + 24px);
+}
+
+body.mobile-shell #intel-hud .hud-bottom-left {
+  top: calc(var(--mobile-top-inset) + 92px);
+}
+
+/* ── Floating glass tab bar ───────────────────────────────────────────────
+   The bar becomes a detached capsule with a specular top edge, so the globe
+   shows through the gap below it instead of meeting a flat web footer. */
+body.mobile-shell {
+  --mobile-tab-height: 62px;
+  --mobile-tab-bottom-gap: 8px;
+  --mobile-tab-sheet-gap: 6px;
+  --mobile-tab-space: calc(
+    var(--mobile-tab-height) + var(--mobile-bottom-inset) +
+      var(--mobile-tab-bottom-gap) + var(--mobile-tab-sheet-gap)
+  );
+}
+
+body.mobile-shell #mobile-tab-bar {
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--mobile-bottom-inset) + var(--mobile-tab-bottom-gap));
+  left: max(10px, env(safe-area-inset-left, 0px));
+  gap: 4px;
+  height: var(--mobile-tab-height);
+  padding: 6px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.025) 38%,
+      rgba(0, 0, 0, 0.1) 100%
+    ),
+    var(--lg-tint);
+  border: 1px solid var(--lg-stroke);
+  border-radius: 26px;
+  box-shadow:
+    var(--lg-shadow),
+    var(--lg-inset),
+    0 0 0 1px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  overflow: hidden;
+}
+
+body.mobile-shell .mobile-tab {
+  gap: 1px;
+  padding: 5px 0 4px;
+  border-radius: 18px;
+  color: rgba(220, 235, 242, 0.58);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease;
+}
+
+body.mobile-shell .mobile-tab-icon {
+  font-size: 23px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+body.mobile-shell .mobile-tab-label {
+  font-size: 9.5px;
+  letter-spacing: 0.035em;
+}
+
+body.mobile-shell .mobile-tab[aria-expanded='true'] {
+  color: #eaffff;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 212, 255, 0.22) 0%,
+    rgba(0, 212, 255, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 18px rgba(0, 212, 255, 0.16),
+    0 0 0 1px rgba(0, 212, 255, 0.28);
+}
+
+body.mobile-shell .mobile-tab:active {
+  transform: scale(0.96);
+}
+
+body.mobile-shell[data-mobile-sheet] #mobile-sheet-backdrop:not([hidden]) {
+  background: rgba(2, 6, 10, 0.32);
+  backdrop-filter: blur(3px) saturate(1.1);
+  -webkit-backdrop-filter: blur(3px) saturate(1.1);
+}
+
+/* ── Glass sheets ─────────────────────────────────────────────────────────
+   The rails and the dock read as one frosted slab with a grab handle. */
+body.mobile-shell[data-mobile-sheet] #left-panel-stack,
+body.mobile-shell[data-mobile-sheet] #right-context-rail,
+body.mobile-shell[data-mobile-sheet='search'] #command-dock,
+body.mobile-shell[data-mobile-sheet='more'] #command-dock {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.015) 30%,
+      rgba(0, 0, 0, 0.08) 100%
+    ),
+    var(--lg-tint-strong);
+  border: 1px solid var(--lg-stroke);
+  border-bottom: 0;
+  border-radius: var(--lg-radius-lg) var(--lg-radius-lg) 0 0;
+  box-shadow:
+    0 -18px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+}
+
+body.mobile-shell[data-mobile-sheet='more'] #right-context-rail {
+  border-top: 0;
+  border-radius: 0;
+}
+
+/* The grab handle: a quiet, native-feeling affordance at the top of a sheet. */
+body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack::before,
+body.mobile-shell[data-mobile-sheet='cameras'] #right-context-rail::before,
+body.mobile-shell[data-mobile-sheet='context'] #right-context-rail::before,
+body.mobile-shell[data-mobile-sheet='search'] #command-dock::before,
+body.mobile-shell[data-mobile-sheet='more'] #command-dock::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ── Panel and popup surfaces ─────────────────────────────────────────────
+   The existing ::before carries the tint and border; the surface itself gets
+   the blur on wide screens (inside a phone sheet the sheet already blurs, and
+   nested blurs are expensive on a phone GPU). */
+:is([data-panel-surface], [data-panel-popup])::before {
+  background-color: var(--lg-tint);
+  border-color: var(--lg-stroke);
+  box-shadow: var(--lg-shadow), var(--lg-inset);
+}
+
+@media (min-width: 721px) {
+  :is([data-panel-surface], [data-panel-popup]) {
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  }
+}
+
+/* ── Floating chrome ────────────────────────────────────────────────────── */
+#top-center-actions button {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(0, 0, 0, 0.12) 100%
+    ),
+    rgba(12, 18, 26, 0.55);
+  border: 1px solid var(--lg-stroke);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+#command-dock > #gev-voice-control,
+body.mobile-shell #command-dock #gev-voice-control {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(0, 0, 0, 0.1) 100%
+    ),
+    rgba(9, 17, 26, 0.66);
+  border: 1px solid var(--lg-stroke);
+  box-shadow:
+    var(--lg-shadow),
+    var(--lg-inset),
+    0 0 24px rgba(0, 212, 255, 0.1);
+  backdrop-filter: blur(26px) saturate(1.7);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+}
+
+/* Only the phone's floating voice pill is a capsule; the dock's desktop
+   voice tray keeps its rectangular tray geometry. */
+body.mobile-shell #command-dock #gev-voice-control {
+  border-radius: 999px;
+}
+
+body.mobile-shell #title-bar h1 {
+  padding: 6px 10px;
+  border: 1px solid var(--lg-stroke-soft);
+  border-radius: 20px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.015) 60%,
+      rgba(0, 0, 0, 0.08) 100%
+    ),
+    rgba(12, 18, 26, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* ── Status chips and toast ─────────────────────────────────────────────── */
+#toast,
+#global-loading-status,
+#traffic-sync-chip,
+#cctv-sync-chip {
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.015) 55%,
+      rgba(0, 0, 0, 0.08) 100%
+    ),
+    rgba(8, 14, 22, 0.64);
+  border: 1px solid var(--lg-stroke);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* ── Dock buttons ───────────────────────────────────────────────────────── */
+#command-dock .style-btn {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  border: 1px solid var(--lg-stroke-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease;
+}
+
+#command-dock .style-btn.active {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 212, 255, 0.22) 0%,
+    rgba(0, 212, 255, 0.05) 100%
+  );
+  border-color: rgba(0, 212, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 0 18px rgba(0, 212, 255, 0.16);
+}
+
+#command-dock .style-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Graceful fallbacks ─────────────────────────────────────────────────── */
+@supports not (
+  (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
+) {
+  body.mobile-shell #mobile-tab-bar,
+  body.mobile-shell[data-mobile-sheet] #left-panel-stack,
+  body.mobile-shell[data-mobile-sheet] #right-context-rail,
+  body.mobile-shell[data-mobile-sheet='search'] #command-dock,
+  body.mobile-shell[data-mobile-sheet='more'] #command-dock,
+  #command-dock > #gev-voice-control,
+  body.mobile-shell #command-dock #gev-voice-control,
+  #top-center-actions button,
+  #toast,
+  #global-loading-status,
+  #traffic-sync-chip,
+  #cctv-sync-chip {
+    background: rgba(10, 15, 22, 0.96);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.mobile-shell #mobile-tab-bar,
+  body.mobile-shell[data-mobile-sheet] #left-panel-stack,
+  body.mobile-shell[data-mobile-sheet] #right-context-rail,
+  body.mobile-shell[data-mobile-sheet='search'] #command-dock,
+  body.mobile-shell[data-mobile-sheet='more'] #command-dock,
+  #command-dock > #gev-voice-control,
+  body.mobile-shell #command-dock #gev-voice-control,
+  #top-center-actions button,
+  #toast,
+  #global-loading-status,
+  #traffic-sync-chip,
+  #cctv-sync-chip,
+  body.mobile-shell #title-bar h1 {
+    background: rgba(10, 15, 22, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

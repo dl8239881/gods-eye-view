@@ -10,12 +10,13 @@ export function createSubmarineCableLayer({
   screenSpaceEventHandlerFactory,
   mapStackEventTarget = null,
   sweepClock = defaultSweepClock,
+  detail = 'full',
 }) {
   if (!source?.fetch || !source.label)
     throw new TypeError(
       'A cable source with a label and fetch(signal) is required',
     );
-  const state = createState({ overlayHost, sweepClock });
+  const state = createState({ overlayHost, sweepClock, detail });
   const parts = {};
   const context = {
     state,

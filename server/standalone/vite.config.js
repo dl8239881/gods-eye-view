@@ -5,6 +5,7 @@ import { createBrowserViteConfig } from '../../build/vite.js';
 import { localProviderPlugins } from '../providers/local.js';
 import { localMcpPlugin } from '../mcp/plugin.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
+import { healthPlugin } from './health.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
 import { standaloneVoiceTools } from './voiceTools.js';
 import { unwatchedRuntimeDirsPlugin } from './unwatched-cache.js';
@@ -30,6 +31,7 @@ export function standaloneConfig(
       }),
       localMcpPlugin(),
       googleTokenUnavailablePlugin(),
+      healthPlugin(),
       apiNotFoundPlugin(),
       unwatchedRuntimeDirsPlugin(),
     ],
@@ -39,7 +41,14 @@ export function standaloneConfig(
     mapillaryToken: process.env.MAPILLARY_CLIENT_TOKEN,
     host: process.env.HOST,
     port: process.env.PORT,
-    allowedHosts: resolveAllowedHosts(process.env.GEV_ALLOWED_HOSTS),
+    // Render assigns each service one exact public hostname at runtime. Add
+    // only that hostname (never a wildcard) so the app and its same-origin API
+    // routes work behind Render's proxy without weakening Host validation.
+    allowedHosts: resolveAllowedHosts(
+      [process.env.GEV_ALLOWED_HOSTS, process.env.RENDER_EXTERNAL_HOSTNAME]
+        .filter(Boolean)
+        .join(','),
+    ),
     command,
   });
 }

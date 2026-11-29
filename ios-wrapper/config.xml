@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.dylanlang.godseyeview" version="1.0.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="com.dylanlang.godseyeview" version="1.0.3" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>ISFNTIR SKY</name>
     <description>Live spatial intelligence on an interactive globe.</description>
     <author href="https://github.com/dl8239881/gods-eye-view">
@@ -9,6 +9,11 @@
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
+    <!-- Keep the installed app feeling native: no pinch zoom, no rubber-band
+         overscroll, and the page draws under the notch (viewport-fit=cover). -->
+    <preference name="EnableViewportScale" value="false" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="StatusBarOverlaysWebView" value="true" />
     <platform name="ios">
         <icon src="resources/icon-180.png" width="180" height="180" />
         <icon src="resources/icon-192.png" width="192" height="192" />
