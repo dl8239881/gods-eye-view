@@ -60,6 +60,8 @@ body.mobile-shell .mobile-tab {
   font: 500 10px/1.2 var(--font-sans);
   letter-spacing: 0.04em;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 
 body.mobile-shell .mobile-tab-icon {

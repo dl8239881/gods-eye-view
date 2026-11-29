@@ -352,6 +352,13 @@ export function initMobileShell({
     const button = target?.closest?.('[data-mobile-sheet]');
     if (!button || !element('mobile-tab-bar')?.contains(button)) return;
     event.preventDefault();
+    // Light haptic feedback on devices that support it (Android; iOS Safari
+    // ignores the Vibration API, so this is a no-op there).
+    try {
+      globalThis.navigator?.vibrate?.(8);
+    } catch {
+      // Ignore — vibration is a progressive enhancement only.
+    }
     const sheet = nextSheet(currentSheetOf(body), button.dataset.mobileSheet);
     // Closing from the tab bar returns focus to the tab that was pressed.
     if (!sheet) returnFocus = button;
@@ -459,6 +466,11 @@ export function initMobileShell({
       const dx = Math.abs(touch.clientX - pull.x);
       const dy = touch.clientY - pull.y;
       if (dy < 64 || dy <= dx * 1.25) return;
+      try {
+        globalThis.navigator?.vibrate?.(12);
+      } catch {
+        // Ignore — vibration is a progressive enhancement only.
+      }
       returnFocus = tabFor(pull.sheet) ?? returnFocus;
       setSheet(null);
     },
