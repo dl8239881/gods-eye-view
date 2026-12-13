@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - cursor/ios-capacitor-ipa-482f
+      - cursor/ios-globe-drag-031-e2c6
     tags:
       - "ios-v*"
 
@@ -87,17 +88,25 @@ jobs:
           retention-days: 14
 
       - name: Publish the unsigned IPA
-        if: startsWith(github.ref, 'refs/tags/ios-v')
+        # Tag pushes are the lasting path. This branch is included because a
+        # tag push does not start this workflow unless the file on the
+        # default branch also lists that tag, and it does not.
+        if: startsWith(github.ref, 'refs/tags/ios-v') || github.ref == 'refs/heads/cursor/ios-globe-drag-031-e2c6'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF" == refs/tags/ios-v* ]]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="ios-v$(node -p "require('./package.json').version")"
+          fi
           notes="Unsigned IPA for Sideloadly or AppDB. The archive is not signed; the installer re-signs it with your Apple ID."
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" GodsEyeView.ipa --clobber
           else
             gh release create "$tag" GodsEyeView.ipa \
+              --target "$GITHUB_SHA" \
               --title "$tag" \
               --notes "$notes" \
               --latest=false
