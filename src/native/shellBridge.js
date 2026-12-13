@@ -6,6 +6,12 @@ import * as Cesium from 'cesium';
 import { activeApiBase, clearApiBase, saveApiBase } from '../apiBase.js';
 import { layerFeedState } from '../data/feedState.js';
 import { loadDirectCameras } from './directFeeds.js';
+import {
+  globeRenderSuspended,
+  nativeQuality,
+  nativeResolutionScale,
+  setGlobeRenderSuspended,
+} from './globeInput.js';
 
 const GROUPS = [
   [
@@ -63,12 +69,6 @@ const GROUPS = [
   ['Utilities', ['directions', 'osm-places']],
   ['Audio', ['radio']],
 ];
-
-const QUALITY = {
-  low: { scale: 0.65, error: 8, cache: 48, fps: 24 },
-  medium: { scale: 1, error: 4, cache: 80, fps: 30 },
-  high: { scale: 1, error: 2, cache: 120, fps: 48 },
-};
 
 function plain(value) {
   try {
@@ -166,10 +166,12 @@ export function groupNativeLayers(layers, controlsById = {}) {
   return groups;
 }
 
+const QUALITY_NAMES = new Set(['low', 'medium', 'high']);
+
 function readQuality() {
   try {
     const stored = globalThis.localStorage?.getItem('gev.quality');
-    if (stored && QUALITY[stored]) return stored;
+    if (stored && QUALITY_NAMES.has(stored)) return stored;
   } catch {
     /* Storage is optional. */
   }
@@ -177,16 +179,20 @@ function readQuality() {
 }
 
 function applyQuality(viewer, level) {
-  const preset = QUALITY[level] || QUALITY.medium;
-  const name = QUALITY[level] ? level : 'medium';
+  const name = QUALITY_NAMES.has(level) ? level : 'medium';
+  const preset = nativeQuality(name);
   try {
     globalThis.localStorage?.setItem('gev.quality', name);
   } catch {
     /* Ignore a private-mode store. */
   }
-  const ratio = Math.max(1, globalThis.devicePixelRatio || 1);
-  viewer.resolutionScale = Math.min(preset.scale, 2 / ratio);
+  viewer.resolutionScale = nativeResolutionScale(
+    name,
+    globalThis.devicePixelRatio,
+  );
   viewer.targetFrameRate = preset.fps;
+  const fxaa = viewer.scene?.postProcessStages?.fxaa;
+  if (fxaa) fxaa.enabled = preset.fxaa;
   const globe = viewer.scene?.globe;
   if (globe) {
     globe.maximumScreenSpaceError = preset.error;
@@ -445,9 +451,18 @@ export function installShellBridge(application) {
       viewer.scene.requestRender();
       return { ok: true, count: pins.length };
     }
+    if (op === 'suspend') {
+      setGlobeRenderSuspended(globalThis.document?.documentElement, true);
+      viewer.useDefaultRenderLoop = false;
+      return { ok: true };
+    }
     if (op === 'wake') {
+      setGlobeRenderSuspended(globalThis.document?.documentElement, false);
+      viewer.useDefaultRenderLoop = true;
+      viewer.resize?.();
       let frames = 0;
       const paint = () => {
+        if (globeRenderSuspended(globalThis.document?.documentElement)) return;
         viewer.scene.requestRender();
         frames += 1;
         if (frames < 8) requestAnimationFrame(paint);

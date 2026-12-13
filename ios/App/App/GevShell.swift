@@ -122,6 +122,9 @@ final class GlobeStore: ObservableObject {
 
     private var hookedView: WKWebView?
     private var maintaining = false
+    private var globeVisible = true
+    private var visibilityApplied: Bool?
+    private var pushingVisibility = false
 
     var webView: WKWebView? { bridge.webView }
 
@@ -162,6 +165,29 @@ final class GlobeStore: ObservableObject {
             webView.scrollView.backgroundColor = webView.backgroundColor
         }
         lock(webView)
+        if visibilityApplied != globeVisible {
+            Task { await pushGlobeVisibility() }
+        }
+    }
+
+    /// The web view stays in the window on every tab so its GL context is not
+    /// torn down. Painting stops while another tab covers it.
+    func setGlobeVisible(_ visible: Bool) {
+        globeVisible = visible
+        Task { await pushGlobeVisibility() }
+    }
+
+    private func pushGlobeVisibility() async {
+        guard !pushingVisibility else { return }
+        pushingVisibility = true
+        defer { pushingVisibility = false }
+        let want = globeVisible
+        do {
+            _ = try await call(["op": want ? "wake" : "suspend"])
+            if globeVisible == want { visibilityApplied = want }
+        } catch {
+            visibilityApplied = nil
+        }
     }
 
     private let offsetPin = ScrollOffsetPin()
@@ -185,6 +211,8 @@ final class GlobeStore: ObservableObject {
         scroll.canCancelContentTouches = false
         // Leaving the pan recognizer enabled, even with a high touch minimum,
         // lets it fail a one-finger drag and cancel the pointer Cesium is using.
+        // Keep it disabled. The page drops the duplicate touch this lock
+        // produces, so the finger still rotates the globe.
         scroll.panGestureRecognizer.isEnabled = false
         scroll.pinchGestureRecognizer?.isEnabled = false
         for recognizer in scroll.gestureRecognizers ?? [] {
@@ -303,15 +331,6 @@ final class GlobeStore: ObservableObject {
             ])
         } catch {
             status = error.localizedDescription
-        }
-    }
-
-    func wakeGlobe() async {
-        webView?.setNeedsLayout()
-        do {
-            _ = try await call(["op": "wake"])
-        } catch {
-            status = ""
         }
     }
 
@@ -479,9 +498,7 @@ struct GevRootView: View {
             IntelDirectory.shared.reload()
         }
         .onChange(of: tab, perform: { selected in
-            if selected == 0 {
-                Task { await store.wakeGlobe() }
-            }
+            store.setGlobeVisible(selected == 0)
         })
     }
 
