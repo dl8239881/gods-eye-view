@@ -71,8 +71,9 @@ from the Actions tab (**Run workflow**). It uses Node 24.22.2, `npm ci`,
 **GodsEyeView.ipa** (a zip of `Payload/App.app`).
 
 On the workflow run, open **Artifacts** and download `GodsEyeView.ipa`.
-An `ios-v*` tag also attaches that file to the GitHub release of the same
-name. Sideloadly and AppDB both install the unsigned archive.
+The first successful build of a version also publishes a GitHub release
+named `ios-v` plus the version in `package.json`, with `GodsEyeView.ipa`
+attached. Sideloadly and AppDB both install the unsigned archive.
 
 ## 4. Install with Sideloadly
 
