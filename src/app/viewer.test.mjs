@@ -3,7 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as Cesium from 'cesium';
-import { limitZoomOut, zoomOutLimit } from './viewer.js';
+import {
+  applicationViewerOptions,
+  limitZoomOut,
+  zoomOutLimit,
+} from './viewer.js';
 
 // The share of the screen's height the globe spans from `altitude`.
 function globeShare(altitude, fovy) {
@@ -58,6 +62,18 @@ test('the limit follows the screen, and holds a camera already past it', () => {
   viewer.camera.positionCartographic.height = 0;
   viewer.scene.preRender.raiseEvent();
   assert.equal(controller.maximumZoomDistance, zoomOutLimit(0.4) * 2);
+});
+
+test('the phone globe skips desktop multisampling', () => {
+  const desktop = applicationViewerOptions({});
+  const phone = applicationViewerOptions({}, { native: true });
+  assert.equal(desktop.msaaSamples, 4);
+  assert.equal(desktop.contextOptions.webgl.preserveDrawingBuffer, true);
+  assert.equal(phone.msaaSamples, 1);
+  assert.equal(phone.contextOptions.webgl.preserveDrawingBuffer, false);
+  assert.equal(phone.contextOptions.webgl.antialias, false);
+  desktop.skyBox.destroy();
+  phone.skyBox.destroy();
 });
 
 test('flat maps keep zooming out unlimited', () => {

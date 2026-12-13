@@ -6,6 +6,14 @@ import {
   globeOutOfFrame,
   isFreeGlobeCamera,
 } from '../globeInView.js';
+import {
+  applyNativeGlobeCamera,
+  globeRenderSuspended,
+  installGlobeTouchGate,
+  nativeGlobeCameraInputs,
+  nativeQuality,
+  nativeResolutionScale,
+} from '../native/globeInput.js';
 
 /**
  * At the farthest a hand can zoom out, the globe is this share of the
@@ -376,7 +384,10 @@ export function installGlobeInViewRecovery(
 }
 
 /** Cesium.Viewer options of the standard globe viewer. */
-export function applicationViewerOptions(creditContainer) {
+export function applicationViewerOptions(
+  creditContainer,
+  { native = false } = {},
+) {
   return {
     timeline: false,
     animation: false,
@@ -394,8 +405,14 @@ export function applicationViewerOptions(creditContainer) {
     // which would also stop CesiumWidget from creating the Sun and Moon.
     skyBox: new StarrySky(),
     creditContainer,
-    msaaSamples: 4,
-    contextOptions: { webgl: { preserveDrawingBuffer: true } },
+    // 4x MSAA and a preserved drawing buffer are a full extra copy on a
+    // phone GPU. The installed app has no voice screenshot that reads it.
+    msaaSamples: native ? 1 : 4,
+    contextOptions: {
+      webgl: native
+        ? { preserveDrawingBuffer: false, antialias: false }
+        : { preserveDrawingBuffer: true },
+    },
   };
 }
 
@@ -403,9 +420,10 @@ export function applicationViewerOptions(creditContainer) {
 export function createApplicationViewer({ container, creditContainer }) {
   if (!container || !creditContainer)
     throw new TypeError('Viewer and credit containers are required');
+  const native = globalThis.Capacitor?.isNativePlatform?.() === true;
   const viewer = new Cesium.Viewer(
     container,
-    applicationViewerOptions(creditContainer),
+    applicationViewerOptions(creditContainer, { native }),
   );
   try {
     viewer.targetFrameRate = 60;
@@ -413,7 +431,6 @@ export function createApplicationViewer({ container, creditContainer }) {
     // Keep Cesium's distance-aware zoom and collision limits, with less travel
     // required on touch-first screens. Mouse/trackpad sensitivity stays native.
     const coarse = globalThis.matchMedia?.('(pointer: coarse)').matches;
-    const native = globalThis.Capacitor?.isNativePlatform?.() === true;
     if (coarse || native) {
       viewer.scene.screenSpaceCameraController.zoomFactor *= 3;
     }
@@ -421,10 +438,13 @@ export function createApplicationViewer({ container, creditContainer }) {
       // Keep the clock painting live traffic, but not a full 60 frames when
       // the camera is still. A lost WebGL context is allowed to come back.
       const controller = viewer.scene.screenSpaceCameraController;
-      controller.enableRotate = true;
-      controller.enableTilt = true;
-      controller.enableTranslate = true;
-      controller.enableZoom = true;
+      applyNativeGlobeCamera(
+        controller,
+        nativeGlobeCameraInputs(
+          Cesium.CameraEventType,
+          Cesium.KeyboardEventModifier,
+        ),
+      );
       controller.inertiaSpin = 0.9;
       controller.inertiaTranslate = 0.9;
       controller.inertiaZoom = 0.8;
@@ -440,18 +460,28 @@ export function createApplicationViewer({ container, creditContainer }) {
       const drags = new Set();
       let coastUntil = 0;
       let pumpId = 0;
+      const suspended = () =>
+        globeRenderSuspended(globalThis.document?.documentElement);
       const pump = () => {
         pumpId = 0;
+        // Another tab covers the web view. Drop the gesture so a missed
+        // pointerup cannot keep this pump running after the globe returns.
+        if (suspended()) {
+          drags.clear();
+          coastUntil = 0;
+          return;
+        }
         if (drags.size === 0 && performance.now() >= coastUntil) return;
         viewer.scene.requestRender();
         pumpId = globalThis.requestAnimationFrame(pump);
       };
       const kick = () => {
+        if (suspended()) return;
         viewer.scene.requestRender();
         if (!pumpId) pumpId = globalThis.requestAnimationFrame(pump);
       };
       const beginDrag = (event) => {
-        if (event.pointerType === 'mouse') return;
+        if (event.pointerType === 'mouse' || suspended()) return;
         drags.add(event.pointerId);
         kick();
       };
@@ -462,17 +492,21 @@ export function createApplicationViewer({ container, creditContainer }) {
         if (turning && drags.size === 0) coastUntil = performance.now() + 900;
         kick();
       };
-      viewer.resolutionScale = Math.min(
-        1,
-        2 / Math.max(1, globalThis.devicePixelRatio || 1),
+      const medium = nativeQuality('medium');
+      viewer.resolutionScale = nativeResolutionScale(
+        'medium',
+        globalThis.devicePixelRatio,
       );
-      viewer.targetFrameRate = 30;
+      viewer.targetFrameRate = medium.fps;
       const globe = viewer.scene.globe;
       if (globe) {
-        globe.maximumScreenSpaceError = 4;
-        globe.tileCacheSize = 80;
+        globe.maximumScreenSpaceError = medium.error;
+        globe.tileCacheSize = medium.cache;
       }
+      const fxaa = viewer.scene.postProcessStages?.fxaa;
+      if (fxaa) fxaa.enabled = medium.fxaa;
       const canvas = viewer.canvas;
+      installGlobeTouchGate(canvas);
       canvas?.addEventListener?.('pointerdown', beginDrag);
       canvas?.addEventListener?.('pointerup', endDrag);
       canvas?.addEventListener?.('pointercancel', endDrag);

@@ -20,6 +20,7 @@ import {
 } from '../scopeMask.js';
 import { KEYHOLE_OUTER_RADIUS } from '../celestialRing.js';
 import { installGlobeInViewRecovery } from './viewer.js';
+import { globeRenderSuspended } from '../native/globeInput.js';
 import { installLayerReleaseTrim } from '../sceneCommandRelease.js';
 import {
   installRenderGovernor,
@@ -183,7 +184,11 @@ export function createApplicationTools({
   const syncVisibilitySuspension = () => {
     // A panel's host may report it hidden while it is on screen; the panel
     // keeps drawing itself (see keepPanelRendering in embed.js).
-    const hidden = document.hidden && !isEmbeddedInline();
+    // The native shell covers the web view on every tab but Globe. The page
+    // is not document.hidden then, so the shell sets data-globe-suspended.
+    const hidden =
+      (document.hidden && !isEmbeddedInline()) ||
+      globeRenderSuspended(document.documentElement);
     viewer.useDefaultRenderLoop = !hidden;
     cockpitCloudEffects?.setSuspended?.(hidden);
     if (!hidden) {

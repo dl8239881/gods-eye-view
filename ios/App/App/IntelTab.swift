@@ -90,7 +90,7 @@ final class IntelDirectory: ObservableObject {
         }
     }
 
-    private func push(_ pins: [GlobePin]) async {
+    private func push(_ pins: [GlobePin], retry: Bool = true) async {
         let payload: [[String: Any]] = pins.prefix(200).map { pin in
             [
                 "id": pin.id,
@@ -103,7 +103,10 @@ final class IntelDirectory: ObservableObject {
         do {
             _ = try await GlobeStore.shared.call(["op": "pins", "pins": payload])
         } catch {
-            // The globe may still be starting. The next reload sends the pins again.
+            // The globe may still be starting. One later try sends the pins.
+            guard retry else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            await push(pins, retry: false)
         }
     }
 }
@@ -207,7 +210,6 @@ struct IntelScreen: View {
         .sheet(item: $detail) { entity in
             IntelDetailSheet(entityID: entity.id, tab: $tab)
         }
-        .task { directory.reload() }
     }
 
     private var entityList: some View {
@@ -422,10 +424,14 @@ struct IntelGraphView: View {
                     }
             )
             .task(id: graph.entities.map(\.id).joined(separator: "|")) {
-                nodes = layout()
-                for _ in 0..<70 {
-                    step()
-                    try? await Task.sleep(nanoseconds: 16_000_000)
+                var working = layout()
+                nodes = working
+                // Publish every few steps. Assigning every frame redraws
+                // every label on the main thread for a second.
+                for tick in 0..<32 {
+                    working = advanced(working)
+                    if tick % 4 == 3 || tick == 31 { nodes = working }
+                    try? await Task.sleep(nanoseconds: 32_000_000)
                 }
             }
         }
@@ -445,8 +451,8 @@ struct IntelGraphView: View {
         }
     }
 
-    private func step() {
-        guard nodes.count > 1 else { return }
+    private func advanced(_ nodes: [GraphNode]) -> [GraphNode] {
+        guard nodes.count > 1 else { return nodes }
         var next = nodes
         let ideal: CGFloat = 110
         for i in next.indices {
@@ -484,7 +490,7 @@ struct IntelGraphView: View {
             next[i].x += next[i].vx
             next[i].y += next[i].vy
         }
-        nodes = next
+        return next
     }
 
     private func hit(_ location: CGPoint, in size: CGSize) -> String? {
