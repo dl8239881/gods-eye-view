@@ -64,11 +64,11 @@ The client calls `/api/...` on its own origin unless a base is set.
 ## 3. Download the IPA
 
 The workflow [`.github/workflows/ios-ipa.yml`](../.github/workflows/ios-ipa.yml)
-runs on a push to `cursor/ios-capacitor-ipa-482f`, on an `ios-v*` tag, and
-from the Actions tab (**Run workflow**). It uses Node 24.22.2, `npm ci`,
-`vite build`, `npx cap sync ios`, then `xcodebuild archive` with
-`CODE_SIGNING_ALLOWED=NO` and `CODE_SIGNING_REQUIRED=NO`. The artifact is
-**GodsEyeView.ipa** (a zip of `Payload/App.app`).
+runs on a push to `cursor/ios-capacitor-ipa-482f` and from the Actions tab
+(**Run workflow**). It uses Node 24.22.2, `npm ci`, `vite build`,
+`npx cap sync ios`, then `xcodebuild archive` with `CODE_SIGNING_ALLOWED=NO`
+and `CODE_SIGNING_REQUIRED=NO`. The artifact is **GodsEyeView.ipa** (a zip of
+`Payload/App.app`).
 
 On the workflow run, open **Artifacts** and download `GodsEyeView.ipa`.
 The first successful build of a version also publishes a GitHub release
