@@ -13,18 +13,18 @@ struct FeesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Fees")
-                        .font(.system(size: 32, weight: .heavy))
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
                         .foregroundColor(FleecaTheme.ink)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                     Text("Every charge, itemised.")
-                        .font(.system(size: 14))
-                        .foregroundColor(FleecaTheme.ink.opacity(0.5))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(FleecaTheme.muted)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 8)
                     list
                 }
-                .background(FleecaTheme.paper)
+                .background(FleecaTheme.paper.ignoresSafeArea())
             }
         }
     }
@@ -36,21 +36,24 @@ struct FeesView: View {
                 VStack(spacing: 0) {
                     ForEach(store.transactions) { entry in
                         TransactionRow(entry: entry)
-                        Divider().background(FleecaTheme.ink.opacity(0.05))
+                        if entry.id != store.transactions.last?.id {
+                            Divider().background(FleecaTheme.hairline)
+                        }
                     }
                 }
-                .padding(.horizontal, 16)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .padding(.horizontal, 14)
+                .background(FleecaTheme.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: Color.black.opacity(0.04), radius: 14, y: 6)
             }
             .padding(20)
         }
     }
 
     private var schedule: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Award-winning fee schedule")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundColor(FleecaTheme.fleeca)
             feeLine("Monthly maintenance", "$12.00")
             feeLine("Paper statement", "$3.00")
@@ -63,8 +66,9 @@ struct FeesView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(FleecaTheme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color.black.opacity(0.04), radius: 14, y: 6)
     }
 
     private func feeLine(_ name: String, _ amount: String) -> some View {
@@ -73,9 +77,9 @@ struct FeesView: View {
                 .foregroundColor(FleecaTheme.ink)
             Spacer()
             Text(amount)
-                .foregroundColor(FleecaTheme.ink.opacity(0.55))
+                .foregroundColor(FleecaTheme.muted)
                 .monospacedDigit()
         }
-        .font(.system(size: 14))
+        .font(.system(size: 14, weight: .medium))
     }
 }

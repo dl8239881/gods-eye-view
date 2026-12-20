@@ -6,16 +6,16 @@ struct SplashView: View {
 
     var body: some View {
         ZStack {
-            FleecaTheme.fleeca.ignoresSafeArea()
-            VStack(spacing: 16) {
-                FleecaMark(size: 84, fill: .white, ink: FleecaTheme.fleeca)
+            FleecaTheme.heroGradient.ignoresSafeArea()
+            VStack(spacing: 18) {
+                FleecaMark(size: 96, fill: Color.white.opacity(0.14), ink: .white, ring: FleecaTheme.mint)
                     .scaleEffect(appear ? 1 : 0.72)
                     .opacity(appear ? 1 : 0)
                 FleecaWordmark(color: .white, size: 28)
                     .opacity(appear ? 1 : 0)
                     .offset(y: appear ? 0 : 10)
                 Text("Everything, at a price.")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
                     .foregroundColor(.white.opacity(0.8))
                     .opacity(appear ? 1 : 0)
             }
@@ -107,7 +107,7 @@ struct InAppBannerView: View {
         }
         .padding(12)
         .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
         .padding(.horizontal, 14)
     }

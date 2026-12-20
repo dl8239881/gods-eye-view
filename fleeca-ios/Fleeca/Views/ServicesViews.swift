@@ -74,7 +74,7 @@ struct AdvisorView: View {
                                 .foregroundColor(FleecaTheme.fleeca)
                         }
                         .padding(14)
-                        .background(Color.white)
+                        .background(FleecaTheme.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -105,7 +105,7 @@ struct SafeDepositView: View {
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white)
+                .background(FleecaTheme.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
                 if store.rentedBox == "167" {

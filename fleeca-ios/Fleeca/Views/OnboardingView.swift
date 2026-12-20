@@ -12,9 +12,10 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            FleecaTheme.fleeca.ignoresSafeArea()
+            FleecaTheme.heroGradient.ignoresSafeArea()
             VStack(spacing: 18) {
                 Spacer()
+                FleecaMark(size: 72, fill: Color.white.opacity(0.14), ink: .white, ring: FleecaTheme.mint)
                 FleecaWordmark(color: .white, size: 28)
                 Text("Everything, at a price.")
                     .font(.system(size: 16, weight: .medium))
@@ -52,10 +53,10 @@ struct OnboardingView: View {
                 .foregroundColor(FleecaTheme.ink.opacity(0.5))
             TextField("As it appears on your ID", text: $name)
                 .padding(12)
-                .background(Color.white)
+                .background(FleecaTheme.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(FleecaTheme.ink.opacity(0.15), lineWidth: 1)
+                        .stroke(FleecaTheme.hairline, lineWidth: 1)
                 )
 
             Text("PREFERRED BRANCH")
@@ -68,10 +69,10 @@ struct OnboardingView: View {
             .pickerStyle(.menu)
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white)
+            .background(FleecaTheme.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(FleecaTheme.ink.opacity(0.15), lineWidth: 1)
+                    .stroke(FleecaTheme.hairline, lineWidth: 1)
             )
 
             PrimaryButton(title: "Open an account") {
@@ -84,7 +85,7 @@ struct OnboardingView: View {
         }
         .padding(20)
         .background(FleecaTheme.bone)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private var openedCard: some View {
@@ -115,7 +116,7 @@ struct OnboardingView: View {
         }
         .padding(20)
         .background(FleecaTheme.bone)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private func welcomeRow(_ title: String, _ amount: String, note: String? = nil) -> some View {

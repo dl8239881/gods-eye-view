@@ -639,6 +639,10 @@ final class FleecaStore: ObservableObject {
         if args.contains("-FleecaSkipSplash") {
             showSplash = false
         }
+        if args.contains("-FleecaHoldSplash") {
+            hasCompletedOnboarding = true
+            showSplash = true
+        }
         if args.contains("-FleecaNotifyDemo") {
             hasCompletedOnboarding = true
             showSplash = false

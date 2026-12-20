@@ -13,10 +13,10 @@ struct FleecaApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
-                .preferredColorScheme(.light)
                 .onAppear {
                     let args = ProcessInfo.processInfo.arguments
-                    if !args.contains("-FleecaScreen") || args.contains("-FleecaNotifyDemo") {
+                    let screenshotLaunch = args.contains("-FleecaScreen") || args.contains("-FleecaHoldSplash")
+                    if !screenshotLaunch || args.contains("-FleecaNotifyDemo") {
                         store.requestNotificationPermission()
                     }
                     store.refreshNotificationStatus()

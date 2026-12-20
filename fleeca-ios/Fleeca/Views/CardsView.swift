@@ -13,11 +13,11 @@ struct CardsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HStack {
                     Text("Cards")
-                        .font(.system(size: 32, weight: .heavy))
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
                         .foregroundColor(FleecaTheme.ink)
                     Spacer()
                     Text("+ Add card")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundColor(FleecaTheme.fleeca)
                 }
 
@@ -40,8 +40,8 @@ struct CardsView: View {
                 .padding(.top, 4)
 
                 Text("Tap the card to flip. Tilt the phone for the sheen.")
-                    .font(.system(size: 12))
-                    .foregroundColor(FleecaTheme.ink.opacity(0.4))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(FleecaTheme.muted)
 
                 VStack(spacing: 0) {
                     toggleRow("Freeze card", isOn: Binding(
@@ -75,8 +75,9 @@ struct CardsView: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 16)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(FleecaTheme.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: Color.black.opacity(0.04), radius: 14, y: 6)
                 .onChange(of: store.contactless) { _ in store.persist() }
                 .onChange(of: store.onlinePayments) { _ in store.persist() }
 
@@ -109,9 +110,9 @@ struct CardsView: View {
                 }
             }
             .padding(20)
-            .padding(.bottom, 28)
+            .padding(.bottom, 72)
         }
-        .background(FleecaTheme.paper)
+        .background(FleecaTheme.paper.ignoresSafeArea())
         .onAppear {
             tilt.start()
             frost = store.cardFrozen ? 1 : 0
@@ -168,7 +169,7 @@ struct SpendingLimitView: View {
                         .keyboardType(.decimalPad)
                         .font(.system(size: 28, weight: .bold).monospacedDigit())
                         .padding()
-                        .background(Color.white)
+                        .background(FleecaTheme.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 } else {
                     Text("Unlimited")
@@ -217,7 +218,7 @@ struct FleecaDebitCard: View {
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
         .rotation3DEffect(.degrees(roll * 12), axis: (x: 0, y: 1, z: 0))
         .rotation3DEffect(.degrees(-pitch * 9), axis: (x: 1, y: 0, z: 0))
-        .shadow(color: Color(red: 0.02, green: 0.16, blue: 0.07).opacity(0.35), radius: 16, y: 10)
+        .shadow(color: Color(red: 0.02, green: 0.16, blue: 0.07).opacity(0.38), radius: 22, y: 14)
     }
 
     private var front: some View {
@@ -227,10 +228,13 @@ struct FleecaDebitCard: View {
             sheen
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    FleecaWordmark(color: .white, size: 18)
+                    HStack(spacing: 8) {
+                        FleecaMark(size: 26, fill: Color.white.opacity(0.16), ink: .white, ring: Color.white.opacity(0.7))
+                        FleecaWordmark(color: .white, size: 16)
+                    }
                     Spacer()
                     Text("DEBIT")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .tracking(2.4)
                         .foregroundColor(.white.opacity(0.8))
                 }

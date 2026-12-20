@@ -33,7 +33,7 @@ struct NotificationsView: View {
                             .foregroundColor(FleecaTheme.ink.opacity(0.35))
                     }
                     .padding(.vertical, 4)
-                    .listRowBackground(item.read ? Color.white : FleecaTheme.mintSoft)
+                    .listRowBackground(item.read ? FleecaTheme.surface : FleecaTheme.mintSoft)
                 }
             }
             .scrollContentBackground(.hidden)

@@ -44,6 +44,9 @@ struct RootView: View {
         .onAppear {
             guard store.showSplash else { return }
             let delay = reduceMotion ? 0.4 : 1.35
+            if ProcessInfo.processInfo.arguments.contains("-FleecaHoldSplash") {
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 store.showSplash = false
             }
@@ -118,10 +121,10 @@ struct MainTabs: View {
             }
             .padding(.top, 10)
             .padding(.bottom, 8)
-            .background(FleecaTheme.bone.opacity(0.96))
+            .background(.ultraThinMaterial)
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(FleecaTheme.ink.opacity(0.06))
+                    .fill(FleecaTheme.hairline)
                     .frame(height: 1)
             }
         }

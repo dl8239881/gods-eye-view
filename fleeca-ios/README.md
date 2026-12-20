@@ -16,6 +16,7 @@ Artwork, the EE mark, and the debit card are original.
 - Local notifications for charges, payments, requests, freeze/unfreeze, bookings, and incoming activity, plus a rate-limited $0.08 notification fee
 - Changeable account holder and contacts; long-press the balance to edit it
 - State persisted on device
+- Vault-door app icon, rounded numerals, merchant avatars, custom pay keypad, and light or dark appearance
 
 Bundle ID: `com.dylanlang.fleeca`  
 Display name: Fleeca  
@@ -36,4 +37,5 @@ A manual GitHub Actions workflow, **Fleeca unsigned IPA**, builds the same packa
 
 ```
 -FleecaScreen home|cards|cardFrozen|cardBack|branches|fees|notifications|pay|welcome
+-FleecaHoldSplash
 ```

@@ -33,114 +33,110 @@ struct PayFlowView: View {
 
     var body: some View {
         SheetChrome(title: mode.title, onClose: { store.presentedSheet = nil }) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if done {
-                        success
-                    } else {
-                        form
-                    }
+            VStack(spacing: 0) {
+                if done {
+                    success
+                        .padding(20)
+                    Spacer()
+                } else {
+                    form
                 }
-                .padding(20)
             }
         }
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(mode == .pay ? "Pay a merchant" : "Choose a contact")
-                .font(.system(size: 14))
-                .foregroundColor(FleecaTheme.ink.opacity(0.55))
-
-            if mode == .pay {
-                ForEach(merchants, id: \.self) { name in
-                    Button {
-                        FleecaHaptics.select()
-                        merchant = name
-                    } label: {
-                        HStack {
-                            Text(name)
-                                .foregroundColor(FleecaTheme.ink)
-                            Spacer()
-                            if merchant == name {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(FleecaTheme.fleeca)
+        VStack(spacing: 16) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    if mode == .pay {
+                        ForEach(merchants, id: \.self) { name in
+                            chip(title: name, selected: merchant == name) {
+                                merchant = name
                             }
                         }
-                        .padding(12)
-                        .background(merchant == name ? FleecaTheme.mintSoft : Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                }
-            } else {
-                ForEach(store.contacts) { contact in
-                    Button {
-                        FleecaHaptics.select()
-                        selectedContact = contact
-                    } label: {
-                        HStack(spacing: 12) {
-                            ZStack {
-                                Circle().fill(FleecaTheme.mintSoft).frame(width: 36, height: 36)
-                                Text(contact.initials)
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(FleecaTheme.fleeca)
-                            }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(contact.name)
-                                    .foregroundColor(FleecaTheme.ink)
-                                Text("@\(contact.handle)")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(FleecaTheme.ink.opacity(0.45))
-                            }
-                            Spacer()
-                            if selectedContact?.id == contact.id {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(FleecaTheme.fleeca)
+                    } else {
+                        ForEach(store.contacts) { contact in
+                            chip(title: contact.name, selected: selectedContact?.id == contact.id) {
+                                selectedContact = contact
                             }
                         }
-                        .padding(10)
-                        .background(selectedContact?.id == contact.id ? FleecaTheme.mintSoft : Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 20)
             }
+            .padding(.top, 8)
 
-            Text("Amount")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(FleecaTheme.ink.opacity(0.5))
-            TextField("0.00", text: $amountText)
-                .keyboardType(.decimalPad)
-                .font(.system(size: 28, weight: .bold).monospacedDigit())
-                .padding()
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            VStack(spacing: 6) {
+                Text(recipientLabel)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(FleecaTheme.muted)
+                Text(displayAmount)
+                    .font(.system(size: 48, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundColor(FleecaTheme.ink)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text(mode.feeCopy)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(FleecaTheme.bronze)
+            }
+            .padding(.top, 4)
 
-            Text(mode.feeCopy)
-                .font(.system(size: 13))
-                .foregroundColor(FleecaTheme.bronze)
+            AmountKeypad(text: $amountText)
+                .padding(.horizontal, 20)
 
             PrimaryButton(title: mode.title, enabled: canSubmit) {
                 submit()
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 16)
         }
+    }
+
+    private func chip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            FleecaHaptics.select()
+            action()
+        } label: {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundColor(selected ? .white : FleecaTheme.ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(selected ? FleecaTheme.fleeca : FleecaTheme.surface)
+                .clipShape(Capsule())
+                .shadow(color: Color.black.opacity(selected ? 0.08 : 0.04), radius: 8, y: 3)
+        }
+        .buttonStyle(PressScaleStyle())
     }
 
     private var success: some View {
         VStack(spacing: 14) {
             SuccessCheckmark()
             Text(successTitle)
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 22, weight: .bold, design: .rounded))
                 .foregroundColor(FleecaTheme.ink)
             Text(mode.feeCopy)
-                .foregroundColor(FleecaTheme.ink.opacity(0.55))
+                .foregroundColor(FleecaTheme.muted)
             PrimaryButton(title: "Done") {
                 store.presentedSheet = nil
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 40)
+    }
+
+    private var displayAmount: String {
+        let value = amount
+        return FleecaFormat.usd(value)
+    }
+
+    private var recipientLabel: String {
+        switch mode {
+        case .pay: return merchant
+        case .send: return selectedContact.map { "To \($0.name)" } ?? "Choose a contact"
+        case .request: return selectedContact.map { "From \($0.name)" } ?? "Choose a contact"
+        }
     }
 
     private var amount: Double {
