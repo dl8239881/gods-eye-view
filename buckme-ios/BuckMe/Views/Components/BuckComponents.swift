@@ -6,19 +6,16 @@ struct BuckCardSurface<Content: View>: View {
 
     var body: some View {
         content
-            .padding(18)
+            .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(BuckTheme.panel.opacity(0.92))
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .stroke(
-                                highlighted ? BuckTheme.sunset : LinearGradient(colors: [Color.white.opacity(0.12), Color.white.opacity(0.04)], startPoint: .top, endPoint: .bottom),
-                                lineWidth: highlighted ? 1.6 : 1
-                            )
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(highlighted ? BuckTheme.purple.opacity(0.55) : BuckTheme.cardBorder, lineWidth: highlighted ? 1.6 : 1)
                     )
             )
-            .shadow(color: BuckTheme.purple.opacity(highlighted ? 0.28 : 0.12), radius: 16, y: 8)
+            .shadow(color: BuckTheme.purple.opacity(0.06), radius: 8, y: 3)
     }
 }
 
@@ -29,11 +26,10 @@ struct LimitBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.08))
+                Capsule().fill(BuckTheme.lavenderDeep)
                 Capsule()
-                    .fill(pending ? BuckTheme.gold : BuckTheme.teal)
+                    .fill(BuckTheme.purple)
                     .frame(width: max(8, geo.size.width * progress))
-                    .shadow(color: (pending ? BuckTheme.gold : BuckTheme.teal).opacity(0.6), radius: 6)
             }
         }
         .frame(height: 8)
@@ -47,14 +43,14 @@ struct BuckPrimaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title.uppercased())
-                .font(BuckTheme.display(20))
-                .tracking(1.2)
+            Text(title)
+                .font(BuckTheme.display(18, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(
-                    Capsule().fill(enabled ? BuckTheme.sunset : LinearGradient(colors: [Color.white.opacity(0.12)], startPoint: .leading, endPoint: .trailing))
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(enabled ? BuckTheme.purple : BuckTheme.lavenderDeep)
                 )
         }
         .disabled(!enabled)
@@ -69,14 +65,14 @@ struct BuckGhostButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title.uppercased())
-                .font(BuckTheme.display(18))
-                .tracking(1.1)
+            Text(title)
+                .font(BuckTheme.display(18, weight: .semibold))
                 .foregroundStyle(BuckTheme.cream)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(
-                    Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(red: 0.90, green: 0.90, blue: 0.92))
                 )
         }
         .buttonStyle(.plain)
@@ -102,10 +98,10 @@ struct AmountPad: View {
                     } label: {
                         Text(key)
                             .font(BuckTheme.display(26))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(BuckTheme.purple)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(BuckTheme.lavender))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(key == "⌫" ? "Delete" : key)
@@ -146,21 +142,52 @@ struct AmountPad: View {
 struct ContactAvatar: View {
     var name: String
     var size: CGFloat = 44
+    var symbol: String? = nil
+    var palette: Int = 0
 
     var body: some View {
         ZStack {
-            Circle().fill(BuckTheme.sunset)
-            Text(initials)
-                .font(BuckTheme.display(size * 0.38))
-                .foregroundStyle(.white)
+            Circle().fill(gradient)
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.38, weight: .bold))
+                    .foregroundStyle(.white)
+            } else {
+                Text(initials)
+                    .font(BuckTheme.display(size * 0.36))
+                    .foregroundStyle(.white)
+            }
         }
         .frame(width: size, height: size)
+        .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
     }
 
     private var initials: String {
-        let parts = name.split(separator: " ")
+        let cleaned = name.replacingOccurrences(of: "'", with: "")
+        let parts = cleaned.split(separator: " ")
         let letters = parts.prefix(2).compactMap { $0.first }
         return String(letters).uppercased()
+    }
+
+    private var gradient: LinearGradient {
+        let palettes: [[Color]] = [
+            [BuckTheme.magenta, BuckTheme.purple],
+            [BuckTheme.teal, Color(red: 0.12, green: 0.42, blue: 0.72)],
+            [BuckTheme.gold, BuckTheme.magenta],
+            [Color(red: 0.98, green: 0.42, blue: 0.28), BuckTheme.purple],
+            [Color(red: 0.42, green: 0.28, blue: 0.98), BuckTheme.teal],
+            [BuckTheme.pink, Color(red: 0.22, green: 0.08, blue: 0.42)],
+            [Color(red: 0.18, green: 0.78, blue: 0.52), BuckTheme.teal],
+            [BuckTheme.purple, BuckTheme.gold]
+        ]
+        let colors = palettes[abs(palette) % palettes.count]
+        return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+extension ContactAvatar {
+    init(contact: Contact, size: CGFloat = 44) {
+        self.init(name: contact.name, size: size, symbol: contact.symbol, palette: contact.palette)
     }
 }
 
@@ -170,9 +197,9 @@ struct ScreenHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased())
-                .font(BuckTheme.display(28))
-                .foregroundStyle(BuckTheme.cream)
+            Text(title)
+                .font(BuckTheme.display(28, weight: .bold))
+                .foregroundStyle(BuckTheme.purple)
             if let subtitle {
                 Text(subtitle)
                     .font(BuckTheme.body(14))

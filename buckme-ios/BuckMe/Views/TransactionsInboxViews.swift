@@ -1,70 +1,5 @@
 import SwiftUI
 
-struct TransactionsView: View {
-    @EnvironmentObject private var store: BuckStore
-    @State private var filter = "All"
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ScreenHeader(title: "Transactions", subtitle: "Filter: \(filter)")
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-            Picker("Filter", selection: $filter) {
-                Text("All").tag("All")
-                Text("In").tag("In")
-                Text("Out").tag("Out")
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 18)
-
-            ScrollView {
-                LazyVStack(spacing: 10) {
-                    ForEach(filtered) { entry in
-                        BuckCardSurface {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(entry.title.uppercased())
-                                        .font(BuckTheme.display(18))
-                                        .foregroundStyle(BuckTheme.cream)
-                                    Text(entry.subtitle)
-                                        .font(BuckTheme.body(13))
-                                        .foregroundStyle(BuckTheme.mute)
-                                    Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                                        .font(BuckTheme.body(11))
-                                        .foregroundStyle(Color.white.opacity(0.35))
-                                }
-                                Spacer()
-                                VStack(alignment: .trailing, spacing: 4) {
-                                    Text(MoneyFormat.signed(entry.amount))
-                                        .font(BuckTheme.display(18))
-                                        .foregroundStyle(entry.amount >= 0 ? BuckTheme.success : BuckTheme.pink)
-                                    if entry.pending {
-                                        Text("PENDING")
-                                            .font(BuckTheme.display(11))
-                                            .foregroundStyle(BuckTheme.gold)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(18)
-            }
-        }
-        .background(NeonBackground())
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarHidden(false)
-    }
-
-    private var filtered: [LedgerEntry] {
-        switch filter {
-        case "In": return store.transactions.filter { $0.amount >= 0 }
-        case "Out": return store.transactions.filter { $0.amount < 0 }
-        default: return store.transactions
-        }
-    }
-}
-
 struct InboxView: View {
     @EnvironmentObject private var store: BuckStore
 
@@ -90,7 +25,11 @@ struct InboxView: View {
         BuckCardSurface(highlighted: request.status == .pending) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    ContactAvatar(name: request.contactName, size: 38)
+                    ContactAvatar(
+                        name: request.contactName,
+                        size: 38,
+                        palette: abs(request.contactName.hashValue % 8)
+                    )
                     VStack(alignment: .leading, spacing: 2) {
                         Text(request.contactName.uppercased())
                             .font(BuckTheme.display(18))

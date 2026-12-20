@@ -14,7 +14,7 @@ struct CheckingView: View {
                             .foregroundStyle(BuckTheme.pink)
                         Text(MoneyFormat.string(store.checkingBalance))
                             .font(BuckTheme.display(46))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(BuckTheme.cream)
                             .hiddenBalanceEditor()
                         LimitBar(progress: store.limitProgress, pending: store.pendingIncoming > 0)
                         HStack {

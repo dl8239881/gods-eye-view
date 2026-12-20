@@ -37,6 +37,8 @@ enum BuckRoute: Hashable {
     case perks
     case settings
     case contacts
+    case alerts
+    case pending
 }
 
 struct RootView: View {
@@ -46,9 +48,11 @@ struct RootView: View {
     @State private var morePath = NavigationPath()
     @State private var payPrefill: PayPrefill?
     @State private var screenshotReady = false
+    @State private var showAlerts = false
+    @State private var showSplash = true
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             NeonBackground()
             VStack(spacing: 0) {
                 Group {
@@ -81,8 +85,54 @@ struct RootView: View {
 
                 tabBar
             }
+
+            if let banner = store.activeBanner {
+                AlertBanner(
+                    alert: banner,
+                    onTap: {
+                        store.dismissBanner()
+                        showAlerts = true
+                    },
+                    onDismiss: { store.dismissBanner() }
+                )
+                .padding(.top, 8)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
-        .onAppear(perform: applyScreenshotLaunchIfNeeded)
+        .animation(.spring(response: 0.4, dampingFraction: 0.82), value: store.activeBanner?.id)
+        .sheet(isPresented: $showAlerts) {
+            NavigationStack {
+                NotificationsView()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { showAlerts = false }
+                        }
+                    }
+            }
+            .environmentObject(store)
+        }
+        .overlay {
+            if showSplash {
+                SplashView()
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            applyScreenshotLaunchIfNeeded()
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-BuckMeScreen"), !args.contains("splash") {
+                showSplash = false
+                return
+            }
+            let hold: UInt64 = args.contains("splash") ? 8_000_000_000 : 1_400_000_000
+            Task {
+                try? await Task.sleep(nanoseconds: hold)
+                withAnimation(.easeOut(duration: 0.25)) { showSplash = false }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .buckMeOpenAlerts)) { _ in
+            showAlerts = true
+        }
     }
 
     private var tabBar: some View {
@@ -106,7 +156,7 @@ struct RootView: View {
                         Text(item.title.uppercased())
                             .font(BuckTheme.display(11))
                     }
-                    .foregroundStyle(tab == item ? BuckTheme.teal : Color.white.opacity(0.45))
+                    .foregroundStyle(tab == item ? BuckTheme.purple : BuckTheme.mute)
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
@@ -116,9 +166,9 @@ struct RootView: View {
         }
         .padding(.top, 10)
         .padding(.bottom, 8)
-        .background(.ultraThinMaterial.opacity(0.35))
+        .background(Color.white)
         .overlay(alignment: .top) {
-            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+            Rectangle().fill(BuckTheme.hairline).frame(height: 1)
         }
     }
 
@@ -135,6 +185,8 @@ struct RootView: View {
         case .perks: PerksView()
         case .settings: SettingsView()
         case .contacts: ContactsView()
+        case .alerts: NotificationsView()
+        case .pending: PendingTransactionsView()
         }
     }
 
@@ -147,8 +199,14 @@ struct RootView: View {
         }
         guard let index = args.firstIndex(of: "-BuckMeScreen"), args.indices.contains(index + 1) else { return }
         let screen = args[index + 1]
+        store.applyScreenshotDemo(screen)
+        if screen == "splash" {
+            showSplash = true
+            tab = .home
+            return
+        }
         switch screen {
-        case "home":
+        case "home", "premium":
             tab = .home
         case "checking":
             tab = .home
@@ -183,6 +241,9 @@ struct RootView: View {
         case "transactions":
             tab = .home
             homePath.append(BuckRoute.transactions)
+        case "pending":
+            tab = .home
+            homePath.append(BuckRoute.pending)
         case "atm":
             tab = .home
             homePath.append(BuckRoute.atm)
@@ -202,6 +263,12 @@ struct RootView: View {
         case "contacts":
             tab = .more
             morePath.append(BuckRoute.contacts)
+        case "alerts":
+            tab = .home
+            showAlerts = true
+        case "banner":
+            tab = .home
+            store.showPreviewBanner()
         default:
             break
         }

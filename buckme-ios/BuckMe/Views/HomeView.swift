@@ -5,83 +5,90 @@ struct HomeView: View {
     @Binding var path: NavigationPath
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                checkingCard
-                savingsCard
-                actionRow
-                shortcut(title: "Perks", subtitle: store.familySavings >= 10_000 ? "20% off RydeMe unlocked" : "Reach BuckeDry for RydeMe savings", symbol: "sparkles", route: .perks)
-                shortcut(title: "ATM Finder", subtitle: store.selectedATMID == nil ? "Set Destination" : "Destination set", symbol: "mappin.and.ellipse", route: .atm)
-                faqCard
+        VStack(spacing: 0) {
+            topBanner
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 14) {
+                    balanceCard
+                    savingsCard
+                    menuRow("Perks", route: .perks)
+                    menuRow("ATM Finder", route: .atm)
+                    menuRow("Pay Someone", route: .pay)
+                    menuRow("Buck Yourself", route: .buckYourself)
+                    menuRow("View Transactions", route: .transactions)
+                    if store.pendingIncoming > 0 {
+                        menuRow("Pending Transaction", route: .pending)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
         }
-        .background(Color.clear)
+        .background(BuckTheme.lavender)
         .navigationBarHidden(true)
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            BuckLogoMark(size: 42)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("BUCKME")
-                    .font(BuckTheme.display(28))
-                    .foregroundStyle(BuckTheme.cream)
-                Text(store.accountTierName.uppercased())
-                    .font(BuckTheme.display(13))
-                    .tracking(2)
-                    .foregroundStyle(BuckTheme.teal)
-            }
+    private var topBanner: some View {
+        HStack(spacing: 8) {
+            SpeedyBuckMark(size: 22, color: .white)
+            Text(store.atMaxBalance ? "Max Balance Reached" : "buckme")
+                .font(BuckTheme.display(16, weight: .bold))
+                .foregroundStyle(.white)
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(store.holderName.uppercased())
-                    .font(BuckTheme.display(14))
-                    .foregroundStyle(BuckTheme.pink)
-                Text(MoneyFormat.string(store.checkingBalance))
-                    .font(BuckTheme.display(16))
-                    .foregroundStyle(BuckTheme.cream)
-                    .hiddenBalanceEditor()
-                    .accessibilityIdentifier("header-balance")
-            }
-        }
-    }
-
-    private var checkingCard: some View {
-        Button {
-            path.append(BuckRoute.checking)
-        } label: {
-            BuckCardSurface(highlighted: true) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("CHECKING ACCOUNT")
-                            .font(BuckTheme.display(14))
-                            .tracking(1.4)
-                            .foregroundStyle(BuckTheme.mute)
-                        Spacer()
-                        Text("LIMIT \(MoneyFormat.string(store.checkingLimit, compact: true))")
-                            .font(BuckTheme.display(13))
-                            .foregroundStyle(BuckTheme.gold)
-                    }
-                    Text(MoneyFormat.string(store.checkingBalance))
-                        .font(BuckTheme.display(44))
+            Button {
+                path.append(BuckRoute.alerts)
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell.fill")
                         .foregroundStyle(.white)
-                        .hiddenBalanceEditor()
-                        .accessibilityIdentifier("checking-balance")
-                    LimitBar(progress: store.limitProgress, pending: store.pendingIncoming > 0)
-                    HStack {
-                        Text(store.pendingIncoming > 0 ? "PENDING \(MoneyFormat.string(store.pendingIncoming))" : "NO PENDING")
-                            .font(BuckTheme.display(13))
-                            .foregroundStyle(store.pendingIncoming > 0 ? BuckTheme.gold : BuckTheme.mute)
-                        Spacer()
-                        Text("\(Int(store.limitProgress * 100))% OF LIMIT")
-                            .font(BuckTheme.display(13))
-                            .foregroundStyle(BuckTheme.teal)
+                    if store.unreadAlertCount > 0 {
+                        Circle().fill(Color.white).frame(width: 7, height: 7).offset(x: 3, y: -2)
                     }
                 }
             }
+            .accessibilityIdentifier("alerts-bell")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(store.atMaxBalance ? BuckTheme.danger : BuckTheme.purple)
+    }
+
+    private var balanceCard: some View {
+        Button {
+            path.append(BuckRoute.checking)
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("buckme")
+                        .font(BuckTheme.display(18, weight: .bold))
+                    Text(store.accountTierName.uppercased())
+                        .font(BuckTheme.display(13, weight: .semibold))
+                        .opacity(0.8)
+                }
+                .foregroundStyle(.white)
+                Text(MoneyFormat.whole(store.checkingBalance))
+                    .font(BuckTheme.display(40, weight: .bold))
+                    .foregroundStyle(.white)
+                    .hiddenBalanceEditor()
+                    .accessibilityIdentifier("checking-balance")
+                HStack(spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("Limit \(limitLabel)")
+                        .font(BuckTheme.body(13, weight: .semibold))
+                }
+                .foregroundStyle(BuckTheme.cream)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(Color.white))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color(red: 0.08, green: 0.08, blue: 0.10))
+            )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("checking-card")
@@ -91,107 +98,86 @@ struct HomeView: View {
         Button {
             path.append(BuckRoute.savings)
         } label: {
-            BuckCardSurface {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("FAMILY SAVINGS")
-                            .font(BuckTheme.display(14))
-                            .tracking(1.4)
-                            .foregroundStyle(BuckTheme.mute)
-                        Spacer()
-                        Image(systemName: "lock.fill")
-                            .foregroundStyle(BuckTheme.pink)
-                    }
-                    Text(MoneyFormat.string(store.familySavings))
-                        .font(BuckTheme.display(34))
-                        .foregroundStyle(BuckTheme.cream)
-                    if let next = store.nextGoal {
-                        Text("\(MoneyFormat.string(store.amountToNextGoal, compact: true)) to next goal · \(next.title)")
-                            .font(BuckTheme.body(14))
-                            .foregroundStyle(BuckTheme.teal)
-                    } else {
-                        Text("All savings goals cleared")
-                            .font(BuckTheme.body(14))
-                            .foregroundStyle(BuckTheme.gold)
-                    }
-                    Text("Locked in. Can't be withdrawn.")
-                        .font(BuckTheme.body(12))
-                        .foregroundStyle(BuckTheme.mute)
-                }
+            VStack(spacing: 10) {
+                PalmIslandArt()
+                Text(MoneyFormat.whole(store.familySavings))
+                    .font(BuckTheme.display(28, weight: .bold))
+                    .foregroundStyle(BuckTheme.cream)
+                Text(goalLabel)
+                    .font(BuckTheme.body(14, weight: .semibold))
+                    .foregroundStyle(BuckTheme.mute)
+                Text("Offshore Investment")
+                    .font(BuckTheme.body(14, weight: .semibold))
+                    .foregroundStyle(BuckTheme.purple)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .overlay(
+                        Capsule().stroke(BuckTheme.purple, lineWidth: 1.4)
+                    )
             }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(BuckTheme.cardBorder, lineWidth: 1)
+                    )
+            )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("savings-card")
     }
 
-    private var actionRow: some View {
-        HStack(spacing: 10) {
-            miniAction("Pay", symbol: "arrow.up.right", route: .pay)
-            miniAction("Request", symbol: "arrow.down.left", route: .request)
-            miniAction("Buck", symbol: "arrow.down.to.line", route: .buckYourself)
-        }
-    }
-
-    private func miniAction(_ title: String, symbol: String, route: BuckRoute) -> some View {
+    private func menuRow(_ title: String, route: BuckRoute) -> some View {
         Button {
             path.append(route)
         } label: {
-            VStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .bold))
-                Text(title.uppercased())
-                    .font(BuckTheme.display(13))
+            HStack {
+                Text(title)
+                    .font(BuckTheme.body(17, weight: .semibold))
+                    .foregroundStyle(BuckTheme.cream)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(BuckTheme.mute)
             }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(BuckTheme.panelLift)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.white)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(BuckTheme.cardBorder, lineWidth: 1)
+                    )
             )
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("home-\(title.lowercased())")
     }
 
-    private func shortcut(title: String, subtitle: String, symbol: String, route: BuckRoute) -> some View {
-        Button {
-            path.append(route)
-        } label: {
-            BuckCardSurface {
-                HStack(spacing: 14) {
-                    Image(systemName: symbol)
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(BuckTheme.teal)
-                        .frame(width: 36)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title.uppercased())
-                            .font(BuckTheme.display(18))
-                            .foregroundStyle(BuckTheme.cream)
-                        Text(subtitle)
-                            .font(BuckTheme.body(13))
-                            .foregroundStyle(BuckTheme.mute)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(Color.white.opacity(0.35))
-                }
-            }
+    private var limitLabel: String {
+        if store.checkingLimit >= 1_000_000 {
+            return "$\(Int(store.checkingLimit / 1_000_000))M"
         }
-        .buttonStyle(.plain)
+        if store.checkingLimit >= 1_000 {
+            return "$\(Int(store.checkingLimit / 1_000))K"
+        }
+        return MoneyFormat.whole(store.checkingLimit)
     }
 
-    private var faqCard: some View {
-        BuckCardSurface {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("FAQ")
-                    .font(BuckTheme.display(16))
-                    .foregroundStyle(BuckTheme.pink)
-                Text("Incoming payments that would push Checking over the limit stay Pending until you spend back under the cap. Family Savings deposits are locked in.")
-                    .font(BuckTheme.body(13))
-                    .foregroundStyle(BuckTheme.mute)
+    private var goalLabel: String {
+        if store.familySavings >= 2_000_000 { return "Goal $2M" }
+        if let next = store.nextGoal {
+            if next.target >= 1_000_000 {
+                return "Goal $\(Int(next.target / 1_000_000))M"
             }
+            if next.target >= 1_000 {
+                return "Goal $\(Int(next.target / 1_000))K"
+            }
+            return "Goal \(MoneyFormat.whole(next.target))"
         }
+        return "Goal reached"
     }
 }
 
@@ -203,13 +189,16 @@ struct MoreView: View {
             VStack(spacing: 12) {
                 ScreenHeader(title: "More", subtitle: "Accounts, contacts, and cash machines")
                 moreRow("Transactions", "View the ledger", .transactions)
+                moreRow("Pending", "Held over the limit", .pending)
                 moreRow("ATM Finder", "Find a cash machine", .atm)
                 moreRow("Perks", "Member discounts", .perks)
                 moreRow("Contacts", "Add, rename, delete", .contacts)
-                moreRow("Settings", "Name, reset, about", .settings)
+                moreRow("Alerts", "Payments, requests, goals", .alerts)
+                moreRow("Settings", "Name, reset, alerts", .settings)
             }
             .padding(18)
         }
+        .background(BuckTheme.lavender)
         .navigationBarHidden(true)
     }
 
@@ -220,8 +209,8 @@ struct MoreView: View {
             BuckCardSurface {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title.uppercased())
-                            .font(BuckTheme.display(18))
+                        Text(title)
+                            .font(BuckTheme.display(18, weight: .bold))
                             .foregroundStyle(BuckTheme.cream)
                         Text(subtitle)
                             .font(BuckTheme.body(13))
@@ -229,7 +218,7 @@ struct MoreView: View {
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .foregroundStyle(.white.opacity(0.35))
+                        .foregroundStyle(BuckTheme.mute)
                 }
             }
         }

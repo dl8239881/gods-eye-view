@@ -4,9 +4,11 @@ import SwiftUI
 @MainActor
 final class BuckStore: ObservableObject {
     @Published private(set) var snapshot: BuckSnapshot
+    @Published var activeBanner: BuckAlert?
 
     private let defaultsKey = "buckme.snapshot.v1"
     private let defaults: UserDefaults
+    private var bannerTask: Task<Void, Never>?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -19,6 +21,7 @@ final class BuckStore: ObservableObject {
             snapshot = BuckSeed.snapshot()
             persist()
         }
+        migrateSeedContactsIfNeeded()
         refreshLimitFromSavings()
     }
 
@@ -32,15 +35,24 @@ final class BuckStore: ObservableObject {
     var goals: [SavingsGoal] { snapshot.goals.sorted { $0.target < $1.target } }
     var selectedATMID: String? { snapshot.selectedATMID }
 
+    var isPremium: Bool { snapshot.premiumUnlocked || familySavings >= 500_000 }
+
     var checkingLimit: Double {
-        snapshot.silverUnlocked || familySavings >= 10_000 ? 100_000 : 15_000
+        if isPremium { return 2_000_000 }
+        if snapshot.silverUnlocked || familySavings >= 10_000 { return 100_000 }
+        return 15_000
     }
 
     var accountTierName: String {
-        if familySavings >= 500_000 { return "Premium" }
-        if familySavings >= 100_000 { return "Gold" }
+        if isPremium { return "Premium" }
         if checkingLimit >= 100_000 { return "Silver" }
         return "Checking"
+    }
+
+    var atMaxBalance: Bool { checkingBalance >= checkingLimit - 0.009 }
+
+    var pendingEntries: [LedgerEntry] {
+        transactions.filter(\.pending)
     }
 
     var limitProgress: Double {
@@ -60,6 +72,16 @@ final class BuckStore: ObservableObject {
     var pendingRequests: [PaymentRequest] {
         requests.filter { $0.status == .pending }
     }
+
+    var alerts: [BuckAlert] { snapshot.alerts.sorted { $0.date > $1.date } }
+    var unreadAlertCount: Int { snapshot.alerts.filter { !$0.read }.count }
+    var alertsEnabled: Bool { snapshot.alertsEnabled }
+    var simulatedAlertsEnabled: Bool { snapshot.simulatedAlertsEnabled }
+    var alertFrequency: AlertFrequency { snapshot.alertFrequency }
+    var askedNotificationPermission: Bool { snapshot.askedNotificationPermission }
+
+    var peopleContacts: [Contact] { contacts.filter { $0.kind == .person } }
+    var businessContacts: [Contact] { contacts.filter { $0.kind == .business } }
 
     func persist() {
         if let data = try? JSONEncoder().encode(snapshot) {
@@ -127,6 +149,10 @@ final class BuckStore: ObservableObject {
         )
         settlePendingIfPossible()
         persist()
+        postAlert(
+            body: "Payment sent to \(contact.name)",
+            kind: .paymentOut
+        )
         return true
     }
 
@@ -144,9 +170,14 @@ final class BuckStore: ObservableObject {
             ),
             at: 0
         )
+        let reached = newlyReachedGoals(previousSavings: snapshot.familySavings - amount)
         refreshLimitFromSavings()
         settlePendingIfPossible()
         persist()
+        postAlert(body: "Buck Yourself · \(MoneyFormat.string(amount)) moved to Family Savings", kind: .paymentOut)
+        for goal in reached {
+            postAlert(body: "Savings goal reached: \(goal.title)", kind: .savingsGoal)
+        }
         return true
     }
 
@@ -163,6 +194,7 @@ final class BuckStore: ObservableObject {
             at: 0
         )
         persist()
+        postAlert(body: "Request sent to \(contact.name) · \(MoneyFormat.string(amount))", kind: .requestOut)
     }
 
     func markOutgoingPaid(_ request: PaymentRequest) {
@@ -174,6 +206,7 @@ final class BuckStore: ObservableObject {
             subtitle: request.note.isEmpty ? "Request paid" : request.note,
             kind: .requestPaid
         )
+        postAlert(body: "\(request.contactName) sent you \(MoneyFormat.string(request.amount))", kind: .paymentIn)
     }
 
     func decline(_ request: PaymentRequest) {
@@ -199,6 +232,7 @@ final class BuckStore: ObservableObject {
         )
         settlePendingIfPossible()
         persist()
+        postAlert(body: "Payment sent to \(request.contactName)", kind: .paymentOut)
         return true
     }
 
@@ -210,6 +244,101 @@ final class BuckStore: ObservableObject {
     func unlockSilverForShow() {
         snapshot.silverUnlocked = true
         persist()
+    }
+
+    func setAlertsEnabled(_ enabled: Bool) {
+        snapshot.alertsEnabled = enabled
+        persist()
+        BuckNotifier.shared.sync(with: self)
+    }
+
+    func setSimulatedAlertsEnabled(_ enabled: Bool) {
+        snapshot.simulatedAlertsEnabled = enabled
+        persist()
+        BuckNotifier.shared.sync(with: self)
+    }
+
+    func setAlertFrequency(_ frequency: AlertFrequency) {
+        snapshot.alertFrequency = frequency
+        persist()
+        BuckNotifier.shared.sync(with: self)
+    }
+
+    func markPermissionAsked() {
+        snapshot.askedNotificationPermission = true
+        persist()
+    }
+
+    func markAlertsRead() {
+        for i in snapshot.alerts.indices {
+            snapshot.alerts[i].read = true
+        }
+        persist()
+    }
+
+    func dismissBanner() {
+        activeBanner = nil
+    }
+
+    func showPreviewBanner() {
+        let alert = BuckAlert(title: "BuckMe", body: "Lucia sent you $250", kind: .paymentIn)
+        snapshot.alerts.insert(alert, at: 0)
+        persist()
+        presentBanner(alert)
+    }
+
+    func applyDueSimulatedAlerts() {
+        let now = Date()
+        var changed = false
+        for index in snapshot.scheduledAlerts.indices {
+            guard !snapshot.scheduledAlerts[index].applied, snapshot.scheduledAlerts[index].fireDate <= now else { continue }
+            let item = snapshot.scheduledAlerts[index]
+            snapshot.scheduledAlerts[index].applied = true
+            changed = true
+            if item.incomingPayment {
+                creditChecking(
+                    amount: item.amount,
+                    title: item.contactName,
+                    subtitle: item.note,
+                    kind: .paymentIn
+                )
+                postAlert(body: "\(item.contactName) sent you \(MoneyFormat.string(item.amount))", kind: .paymentIn, fireLocal: false)
+            } else if let contact = snapshot.contacts.first(where: { $0.name == item.contactName }) {
+                snapshot.requests.insert(
+                    PaymentRequest(
+                        contactID: contact.id,
+                        contactName: contact.name,
+                        amount: item.amount,
+                        note: item.note,
+                        direction: .incoming
+                    ),
+                    at: 0
+                )
+                postAlert(body: "\(item.contactName) requested \(MoneyFormat.string(item.amount))", kind: .requestIn, fireLocal: false)
+            }
+        }
+        snapshot.scheduledAlerts.removeAll { $0.applied && $0.fireDate < now.addingTimeInterval(-86_400) }
+        if changed { persist() }
+    }
+
+    func replaceScheduledAlerts(_ items: [ScheduledAlert]) {
+        snapshot.scheduledAlerts = items
+        persist()
+    }
+
+    func postAlert(body: String, kind: AlertKind, fireLocal: Bool = true) {
+        guard snapshot.alertsEnabled else { return }
+        let alert = BuckAlert(title: "BuckMe", body: body, kind: kind)
+        snapshot.alerts.insert(alert, at: 0)
+        if snapshot.alerts.count > 80 {
+            snapshot.alerts = Array(snapshot.alerts.prefix(80))
+        }
+        persist()
+        presentBanner(alert)
+        if fireLocal {
+            BuckNotifier.shared.deliver(alert)
+        }
+        BuckNotifier.shared.updateBadge(unreadAlertCount)
     }
 
     func perks() -> [PerkItem] {
@@ -264,6 +393,9 @@ final class BuckStore: ObservableObject {
             at: 0
         )
         persist()
+        if overflow > 0 {
+            postAlert(body: "Payment pending — checking limit reached", kind: .pendingLimit)
+        }
     }
 
     private func settlePendingIfPossible() {
@@ -288,10 +420,59 @@ final class BuckStore: ObservableObject {
         if snapshot.familySavings >= 10_000 {
             snapshot.silverUnlocked = true
         }
+        if snapshot.familySavings >= 500_000 {
+            snapshot.premiumUnlocked = true
+        }
+    }
+
+    func applyScreenshotDemo(_ name: String) {
+        switch name {
+        case "premium":
+            snapshot.checkingBalance = 2_000_000
+            snapshot.familySavings = 2_000_000
+            snapshot.pendingIncoming = 0
+            snapshot.premiumUnlocked = true
+            snapshot.silverUnlocked = true
+        case "buck":
+            snapshot.checkingBalance = 4_800
+            snapshot.familySavings = 200
+            snapshot.pendingIncoming = 0
+        case "pending":
+            snapshot.pendingIncoming = 53_360
+        default:
+            break
+        }
+        persist()
     }
 
     private func updateRequest(_ id: UUID, status: RequestStatus) {
         guard let index = snapshot.requests.firstIndex(where: { $0.id == id }) else { return }
         snapshot.requests[index].status = status
+    }
+
+    private func migrateSeedContactsIfNeeded() {
+        let existing = Set(snapshot.contacts.map { $0.name.lowercased() })
+        let missing = BuckSeed.allContacts.filter { !existing.contains($0.name.lowercased()) }
+        guard !missing.isEmpty else { return }
+        snapshot.contacts.append(contentsOf: missing)
+        persist()
+    }
+
+    private func newlyReachedGoals(previousSavings: Double) -> [SavingsGoal] {
+        goals.filter { previousSavings < $0.target && snapshot.familySavings >= $0.target }
+    }
+
+    private func presentBanner(_ alert: BuckAlert) {
+        activeBanner = alert
+        bannerTask?.cancel()
+        bannerTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 3_400_000_000)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                if self?.activeBanner?.id == alert.id {
+                    self?.activeBanner = nil
+                }
+            }
+        }
     }
 }

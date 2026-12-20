@@ -8,7 +8,7 @@ struct CardWalletView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            ScreenHeader(title: "Wallet", subtitle: "Your BuckMe card")
+            ScreenHeader(title: "Wallet", subtitle: "buckme card")
                 .padding(.horizontal, 18)
                 .padding(.top, 12)
 
@@ -85,7 +85,15 @@ struct CardWalletView: View {
     private func cardFace(kind: CardKind, front: Bool) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(kind == .checking ? BuckTheme.sunset : LinearGradient(colors: [BuckTheme.ink, BuckTheme.purple, BuckTheme.teal.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(
+                    LinearGradient(
+                        colors: kind == .checking
+                            ? [Color.black, BuckTheme.purple, BuckTheme.purpleBright]
+                            : [BuckTheme.purple, Color.black],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
 
             holographicOverlay
 
@@ -95,7 +103,7 @@ struct CardWalletView: View {
             if front {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
-                        BuckLogoMark(size: 34)
+                        SpeedyBuckMark(size: 28, color: .white)
                         Text(kind == .checking ? "BUCKME" : "FAMILY")
                             .font(BuckTheme.display(22))
                             .foregroundStyle(.white)

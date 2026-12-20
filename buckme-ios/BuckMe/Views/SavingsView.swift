@@ -15,7 +15,7 @@ struct SavingsView: View {
                             .foregroundStyle(BuckTheme.gold)
                         Text(MoneyFormat.string(store.familySavings))
                             .font(BuckTheme.display(42))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(BuckTheme.cream)
                         if let next = store.nextGoal {
                             Text("\(MoneyFormat.string(store.amountToNextGoal)) to \(next.title)")
                                 .font(BuckTheme.body(15))

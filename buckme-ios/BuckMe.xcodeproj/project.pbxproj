@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07FA8AA3666EEF4687AAA367 /* NotificationsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4B8A72B9D1BF98888C90B7 /* NotificationsViews.swift */; };
 		090DD3FBAE397744051EC01B /* TransactionsInboxViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */; };
 		0C8A0EFEB5FFA3D45790F3D2 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */; };
 		2878666267769E6031A51990 /* ATMFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAC169B76791DDC10140209 /* ATMFinderView.swift */; };
@@ -16,9 +17,12 @@
 		3576CF694FBBB2CB4D961AA2 /* SavingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEE25703A75243768061673A /* SavingsView.swift */; };
 		4697DF47E4FDF01AC5573B2F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */; };
 		498C84516E3F3F415E122572 /* BuckMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4366C1786245E72FF21A120 /* BuckMeApp.swift */; };
+		65A29BFF538F22AD53D7FD70 /* PendingTransactionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 045D8FE81E9AF0ABCBCA35D6 /* PendingTransactionsView.swift */; };
 		911B8D346AB92E71FC5F5B0B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24D47F9EE7E7C5E899CF5432 /* Assets.xcassets */; };
 		953A36A40AD64F1DD02E1754 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE9E7D3F5647DF8385EF748 /* RootView.swift */; };
 		9618FC860521C847ACACBBD4 /* SettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BEE1E80B13595167CB7D84D /* SettingsViews.swift */; };
+		B1051B6D462D8CC3137DCC74 /* BuckNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C3AA56CCD2B311BA993894 /* BuckNotifier.swift */; };
+		B7A455E95CB7BE2FCB048AF2 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61FBC9E627CC047F7A23A305 /* SplashView.swift */; };
 		BB4588870F388A180CFCCCAA /* BuckTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BD9DDA3B42E72CF72B0BBA /* BuckTheme.swift */; };
 		D17D902E37FA312CFB78D553 /* PayFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */; };
 		D9CD1DF21F9AAACD3D48191D /* PerksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EEA75D398D4DEF280E6E2E /* PerksView.swift */; };
@@ -28,14 +32,18 @@
 
 /* Begin PBXFileReference section */
 		0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsInboxViews.swift; sourceTree = "<group>"; };
+		045D8FE81E9AF0ABCBCA35D6 /* PendingTransactionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingTransactionsView.swift; sourceTree = "<group>"; };
 		04BD9DDA3B42E72CF72B0BBA /* BuckTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckTheme.swift; sourceTree = "<group>"; };
 		24D47F9EE7E7C5E899CF5432 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		29C3AA56CCD2B311BA993894 /* BuckNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckNotifier.swift; sourceTree = "<group>"; };
 		5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMonitor.swift; sourceTree = "<group>"; };
 		59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayFlowViews.swift; sourceTree = "<group>"; };
 		5D840C867D6558E7FB7DAF06 /* BuckMe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BuckMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		61FBC9E627CC047F7A23A305 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		6FAC169B76791DDC10140209 /* ATMFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ATMFinderView.swift; sourceTree = "<group>"; };
 		7BEE1E80B13595167CB7D84D /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
 		83FD13A44A62E41C0B243426 /* BuckStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckStore.swift; sourceTree = "<group>"; };
+		9B4B8A72B9D1BF98888C90B7 /* NotificationsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViews.swift; sourceTree = "<group>"; };
 		A946E564A776715A5648438A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		C2EEA75D398D4DEF280E6E2E /* PerksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerksView.swift; sourceTree = "<group>"; };
 		C4366C1786245E72FF21A120 /* BuckMeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckMeApp.swift; sourceTree = "<group>"; };
@@ -71,15 +79,26 @@
 				D9F95025A132EFB2EC7F9B2C /* CardWalletView.swift */,
 				FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */,
 				EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */,
+				9B4B8A72B9D1BF98888C90B7 /* NotificationsViews.swift */,
 				59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */,
+				045D8FE81E9AF0ABCBCA35D6 /* PendingTransactionsView.swift */,
 				C2EEA75D398D4DEF280E6E2E /* PerksView.swift */,
 				FBE9E7D3F5647DF8385EF748 /* RootView.swift */,
 				DEE25703A75243768061673A /* SavingsView.swift */,
 				7BEE1E80B13595167CB7D84D /* SettingsViews.swift */,
+				61FBC9E627CC047F7A23A305 /* SplashView.swift */,
 				0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */,
 				AF6FE2F08CD927B7E91A80A1 /* Components */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		7BC45506527AE28EA5FA1E25 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				29C3AA56CCD2B311BA993894 /* BuckNotifier.swift */,
+			);
+			path = Notifications;
 			sourceTree = "<group>";
 		};
 		AF6FE2F08CD927B7E91A80A1 /* Components */ = {
@@ -129,6 +148,7 @@
 				DBD177221FBD39C945239495 /* App */,
 				EA3F507E6E92797477E64EA0 /* Models */,
 				D2F93DB6ADAB5E6EEE49DE1C /* Motion */,
+				7BC45506527AE28EA5FA1E25 /* Notifications */,
 				3C9BE15581CD9F95077EA32D /* Store */,
 				BC560D397D17FE01FFDB4BF1 /* Theme */,
 				5E5D230F5A5ED081B15B3E8D /* Views */,
@@ -217,17 +237,21 @@
 				2878666267769E6031A51990 /* ATMFinderView.swift in Sources */,
 				338C24EDD1226A87D88237DF /* BuckComponents.swift in Sources */,
 				498C84516E3F3F415E122572 /* BuckMeApp.swift in Sources */,
+				B1051B6D462D8CC3137DCC74 /* BuckNotifier.swift in Sources */,
 				E592B9C2C13C2DBBA87C56EE /* BuckStore.swift in Sources */,
 				BB4588870F388A180CFCCCAA /* BuckTheme.swift in Sources */,
 				2AF7EEFB0825E811B484C73C /* CardWalletView.swift in Sources */,
 				EE029F690C7F8DEE2EAC4328 /* CheckingView.swift in Sources */,
 				4697DF47E4FDF01AC5573B2F /* HomeView.swift in Sources */,
 				2F67D6840DD72DE5DE81BAAB /* Models.swift in Sources */,
+				07FA8AA3666EEF4687AAA367 /* NotificationsViews.swift in Sources */,
 				D17D902E37FA312CFB78D553 /* PayFlowViews.swift in Sources */,
+				65A29BFF538F22AD53D7FD70 /* PendingTransactionsView.swift in Sources */,
 				D9CD1DF21F9AAACD3D48191D /* PerksView.swift in Sources */,
 				953A36A40AD64F1DD02E1754 /* RootView.swift in Sources */,
 				3576CF694FBBB2CB4D961AA2 /* SavingsView.swift in Sources */,
 				9618FC860521C847ACACBBD4 /* SettingsViews.swift in Sources */,
+				B7A455E95CB7BE2FCB048AF2 /* SplashView.swift in Sources */,
 				0C8A0EFEB5FFA3D45790F3D2 /* TiltMonitor.swift in Sources */,
 				090DD3FBAE397744051EC01B /* TransactionsInboxViews.swift in Sources */,
 			);
@@ -309,7 +333,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BuckMe/Info.plist;
@@ -317,7 +341,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
 				PRODUCT_NAME = BuckMe;
 				SDKROOT = iphoneos;
@@ -335,7 +359,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BuckMe/Info.plist;
@@ -343,7 +367,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
 				PRODUCT_NAME = BuckMe;
 				SDKROOT = iphoneos;

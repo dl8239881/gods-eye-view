@@ -17,7 +17,7 @@ struct SettingsView: View {
                         TextField("Name", text: $name)
                             .font(BuckTheme.body(18))
                             .padding(10)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.06)))
+                            .background(RoundedRectangle(cornerRadius: 10).fill(BuckTheme.lavender))
                             .accessibilityIdentifier("holder-name-field")
                         BuckPrimaryButton(title: "Save Name") {
                             store.setHolderName(name)
@@ -37,6 +37,45 @@ struct SettingsView: View {
                             Image(systemName: "chevron.right")
                                 .foregroundStyle(.white.opacity(0.35))
                         }
+                    }
+                }
+
+                BuckCardSurface {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Toggle(isOn: Binding(
+                            get: { store.alertsEnabled },
+                            set: { store.setAlertsEnabled($0) }
+                        )) {
+                            Text("BANK ALERTS")
+                                .font(BuckTheme.display(16))
+                                .foregroundStyle(BuckTheme.cream)
+                        }
+                        .tint(BuckTheme.teal)
+
+                        Toggle(isOn: Binding(
+                            get: { store.simulatedAlertsEnabled },
+                            set: { store.setSimulatedAlertsEnabled($0) }
+                        )) {
+                            Text("INCOMING ACTIVITY")
+                                .font(BuckTheme.display(16))
+                                .foregroundStyle(BuckTheme.cream)
+                        }
+                        .tint(BuckTheme.teal)
+                        .disabled(!store.alertsEnabled)
+
+                        Text("FREQUENCY")
+                            .font(BuckTheme.display(13))
+                            .foregroundStyle(BuckTheme.mute)
+                        Picker("Frequency", selection: Binding(
+                            get: { store.alertFrequency },
+                            set: { store.setAlertFrequency($0) }
+                        )) {
+                            ForEach(AlertFrequency.allCases) { frequency in
+                                Text(frequency.title).tag(frequency)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(!store.alertsEnabled || !store.simulatedAlertsEnabled)
                     }
                 }
 
@@ -72,7 +111,7 @@ struct ContactsView: View {
                 HStack {
                     TextField("Add contact", text: $newName)
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.06)))
+                        .background(RoundedRectangle(cornerRadius: 10).fill(BuckTheme.lavender))
                         .accessibilityIdentifier("new-contact-field")
                     Button("Add") {
                         store.addContact(name: newName)
@@ -83,34 +122,15 @@ struct ContactsView: View {
                     .accessibilityIdentifier("add-contact")
                 }
 
-                ForEach(store.contacts) { contact in
-                    BuckCardSurface {
-                        HStack {
-                            ContactAvatar(name: contact.name, size: 38)
-                            Text(contact.name)
-                                .font(BuckTheme.display(18))
-                                .foregroundStyle(BuckTheme.cream)
-                            Spacer()
-                            Button("Rename") {
-                                renaming = contact
-                                renameText = contact.name
-                            }
-                            .font(BuckTheme.display(13))
-                            .foregroundStyle(BuckTheme.teal)
-                            Button("Delete") {
-                                store.deleteContact(contact)
-                            }
-                            .font(BuckTheme.display(13))
-                            .foregroundStyle(BuckTheme.danger)
-                        }
-                    }
-                }
+                contactSection("People", store.peopleContacts)
+                contactSection("Businesses", store.businessContacts)
             }
             .padding(18)
         }
         .background(NeonBackground())
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarHidden(false)
+        .accessibilityIdentifier("contacts-list")
         .alert("Rename contact", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $renameText)
             Button("Save") {
@@ -120,6 +140,41 @@ struct ContactsView: View {
                 renaming = nil
             }
             Button("Cancel", role: .cancel) { renaming = nil }
+        }
+    }
+
+    private func contactSection(_ title: String, _ contacts: [Contact]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title.uppercased())
+                .font(BuckTheme.display(13))
+                .foregroundStyle(BuckTheme.mute)
+            ForEach(contacts) { contact in
+                BuckCardSurface {
+                    HStack {
+                        ContactAvatar(contact: contact, size: 38)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(contact.name)
+                                .font(BuckTheme.display(18))
+                                .foregroundStyle(BuckTheme.cream)
+                            Text("@\(contact.handle)")
+                                .font(BuckTheme.body(12))
+                                .foregroundStyle(BuckTheme.mute)
+                        }
+                        Spacer()
+                        Button("Rename") {
+                            renaming = contact
+                            renameText = contact.name
+                        }
+                        .font(BuckTheme.display(13))
+                        .foregroundStyle(BuckTheme.teal)
+                        Button("Delete") {
+                            store.deleteContact(contact)
+                        }
+                        .font(BuckTheme.display(13))
+                        .foregroundStyle(BuckTheme.danger)
+                    }
+                }
+            }
         }
     }
 }

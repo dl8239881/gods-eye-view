@@ -10,68 +10,30 @@ guard let ctx = NSGraphicsContext.current?.cgContext else {
     exit(1)
 }
 
-let rect = CGRect(x: 0, y: 0, width: size, height: size)
+let purple = NSColor(calibratedRed: 0.482, green: 0.247, blue: 0.949, alpha: 1)
+ctx.setFillColor(purple.cgColor)
+ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
 
-// Deep Vice night background
-ctx.setFillColor(NSColor(calibratedRed: 0.07, green: 0.02, blue: 0.12, alpha: 1).cgColor)
-ctx.fill(rect)
-
-// Neon radial glow
-let colors = [
-    NSColor(calibratedRed: 0.78, green: 0.22, blue: 0.95, alpha: 1).cgColor,
-    NSColor(calibratedRed: 0.42, green: 0.08, blue: 0.62, alpha: 1).cgColor,
-    NSColor(calibratedRed: 0.10, green: 0.03, blue: 0.18, alpha: 1).cgColor
-] as CFArray
-let space = CGColorSpaceCreateDeviceRGB()
-if let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 0.45, 1]) {
-    ctx.drawRadialGradient(
-        gradient,
-        startCenter: CGPoint(x: 512, y: 560),
-        startRadius: 20,
-        endCenter: CGPoint(x: 512, y: 512),
-        endRadius: 620,
-        options: [.drawsAfterEndLocation]
-    )
+func capsule(_ rect: CGRect) {
+    let path = CGPath(roundedRect: rect, cornerWidth: rect.height / 2, cornerHeight: rect.height / 2, transform: nil)
+    ctx.addPath(path)
+    ctx.setFillColor(NSColor.white.cgColor)
+    ctx.fillPath()
 }
 
-// Soft teal rim light
-ctx.setStrokeColor(NSColor(calibratedRed: 0.18, green: 0.92, blue: 0.86, alpha: 0.55).cgColor)
-ctx.setLineWidth(28)
-ctx.strokeEllipse(in: rect.insetBy(dx: 46, dy: 46))
+// Original speed lines, drawn in the same visual language as a speedy lowercase b.
+capsule(CGRect(x: 168, y: 610, width: 150, height: 36))
+capsule(CGRect(x: 118, y: 500, width: 210, height: 36))
+capsule(CGRect(x: 188, y: 390, width: 120, height: 36))
 
-// Inner rounded plate
-let plate = CGRect(x: 168, y: 168, width: 688, height: 688)
-let platePath = CGPath(roundedRect: plate, cornerWidth: 168, cornerHeight: 168, transform: nil)
-ctx.addPath(platePath)
-ctx.setFillColor(NSColor(calibratedRed: 0.16, green: 0.04, blue: 0.28, alpha: 0.92).cgColor)
-ctx.fillPath()
-
-ctx.addPath(platePath)
-ctx.setStrokeColor(NSColor(calibratedRed: 1.0, green: 0.28, blue: 0.72, alpha: 0.85).cgColor)
-ctx.setLineWidth(18)
-ctx.strokePath()
-
-// Original lowercase "b" mark — not a recreation of any existing logo
-let font = NSFont(name: "AvenirNextCondensed-Heavy", size: 620)
-    ?? NSFont.systemFont(ofSize: 620, weight: .heavy)
-let attrs: [NSAttributedString.Key: Any] = [
-    .font: font,
+let font = NSFont.systemFont(ofSize: 620, weight: .heavy)
+let rounded = font.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 620) } ?? font
+let letter = NSAttributedString(string: "b", attributes: [
+    .font: rounded,
     .foregroundColor: NSColor.white
-]
-let letter = NSAttributedString(string: "b", attributes: attrs)
-let textSize = letter.size()
-let textOrigin = CGPoint(
-    x: (size - textSize.width) / 2 - 8,
-    y: (size - textSize.height) / 2 - 36
-)
-
-// Pink offset shadow for neon print feel
-let shadow = NSAttributedString(string: "b", attributes: [
-    .font: font,
-    .foregroundColor: NSColor(calibratedRed: 1.0, green: 0.25, blue: 0.70, alpha: 0.55)
 ])
-shadow.draw(at: CGPoint(x: textOrigin.x + 14, y: textOrigin.y - 10))
-letter.draw(at: textOrigin)
+let textSize = letter.size()
+letter.draw(at: CGPoint(x: (size - textSize.width) / 2 + 70, y: (size - textSize.height) / 2 - 20))
 
 image.unlockFocus()
 
@@ -84,8 +46,6 @@ else {
     exit(1)
 }
 
-let out = CommandLine.arguments.count > 1
-    ? CommandLine.arguments[1]
-    : "AppIcon.png"
+let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.png"
 try png.write(to: URL(fileURLWithPath: out))
 print("Wrote \(out)")

@@ -80,28 +80,8 @@ struct PaySomeoneView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ScreenHeader(title: "Pay Someone", subtitle: "Suggested")
-                ForEach(store.contacts) { contact in
-                    Button {
-                        selected = contact
-                    } label: {
-                        BuckCardSurface {
-                            HStack(spacing: 12) {
-                                ContactAvatar(name: contact.name)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(contact.name)
-                                        .font(BuckTheme.display(20))
-                                        .foregroundStyle(BuckTheme.cream)
-                                    Text("@\(contact.handle)")
-                                        .font(BuckTheme.body(13))
-                                        .foregroundStyle(BuckTheme.mute)
-                                }
-                                Spacer()
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("contact-\(contact.name)")
-                }
+                payGroup("People", store.peopleContacts)
+                payGroup("Businesses", store.businessContacts)
             }
             .padding(18)
         }
@@ -115,7 +95,7 @@ struct PaySomeoneView: View {
                 TextField("Note", text: $note)
                     .font(BuckTheme.body(16))
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(BuckTheme.lavender))
                     .accessibilityIdentifier("pay-note")
                 Text("Checking \(MoneyFormat.string(store.checkingBalance))")
                     .font(BuckTheme.body(13))
@@ -134,7 +114,7 @@ struct PaySomeoneView: View {
             Spacer()
             BuckCardSurface(highlighted: true) {
                 VStack(spacing: 12) {
-                    ContactAvatar(name: contact.name, size: 64)
+                    ContactAvatar(contact: contact, size: 64)
                     Text("PAY \(contact.name.uppercased())")
                         .font(BuckTheme.display(22))
                         .foregroundStyle(BuckTheme.cream)
@@ -174,6 +154,36 @@ struct PaySomeoneView: View {
         note = ""
         confirming = false
         success = false
+    }
+
+    private func payGroup(_ title: String, _ contacts: [Contact]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title.uppercased())
+                .font(BuckTheme.display(13))
+                .foregroundStyle(BuckTheme.mute)
+            ForEach(contacts) { contact in
+                Button {
+                    selected = contact
+                } label: {
+                    BuckCardSurface {
+                        HStack(spacing: 12) {
+                            ContactAvatar(contact: contact)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(contact.name)
+                                    .font(BuckTheme.display(20))
+                                    .foregroundStyle(BuckTheme.cream)
+                                Text("@\(contact.handle)")
+                                    .font(BuckTheme.body(13))
+                                    .foregroundStyle(BuckTheme.mute)
+                            }
+                            Spacer()
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("contact-\(contact.name)")
+            }
+        }
     }
 
     private func applyPrefill() {
@@ -239,11 +249,11 @@ struct RequestPaymentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ScreenHeader(title: "Request", subtitle: "Pick a contact")
-                ForEach(store.contacts) { contact in
+                ForEach(store.peopleContacts) { contact in
                     Button { selected = contact } label: {
                         BuckCardSurface {
                             HStack(spacing: 12) {
-                                ContactAvatar(name: contact.name)
+                                ContactAvatar(contact: contact)
                                 Text(contact.name)
                                     .font(BuckTheme.display(20))
                                     .foregroundStyle(BuckTheme.cream)
@@ -266,7 +276,7 @@ struct RequestPaymentView: View {
                 TextField("Note", text: $note)
                     .font(BuckTheme.body(16))
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(BuckTheme.lavender))
                 BuckPrimaryButton(title: "Send Request", enabled: parsedAmount > 0) {
                     if let selected {
                         store.createOutgoingRequest(contact: selected, amount: parsedAmount, note: note)
@@ -308,49 +318,51 @@ struct RequestPaymentView: View {
 
 struct BuckYourselfView: View {
     @EnvironmentObject private var store: BuckStore
-    @State private var amountText = "100"
+    @Environment(\.dismiss) private var dismiss
+    @State private var amount: Double = 4800
     @State private var warn = false
     @State private var success = false
     @State private var error: String?
+    @State private var showPad = false
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            IFruitHeader(title: "Amount", onBack: { dismiss() })
             if success {
-                VStack {
-                    Spacer()
-                    SuccessBurst(title: "Bucking Complete", detail: "Money successfully moved!")
-                    Spacer()
-                    BuckPrimaryButton(title: "Done") { success = false; amountText = "100" }
-                        .padding(18)
-                }
+                Spacer()
+                SuccessBurst(title: "Bucking Complete", detail: "Money successfully moved!")
+                Spacer()
+                BuckPrimaryButton(title: "Done") { dismiss() }
+                    .padding(18)
             } else {
                 ScrollView {
-                    VStack(spacing: 16) {
-                        ScreenHeader(title: "Buck Yourself", subtitle: "Checking → Family Savings")
-                        AmountPad(amountText: $amountText)
-                        BuckCardSurface {
-                            VStack(alignment: .leading, spacing: 8) {
-                                row("Checking after", MoneyFormat.string(max(store.checkingBalance - parsedAmount, 0)))
-                                row("Family Savings", MoneyFormat.string(store.familySavings + parsedAmount))
-                                if let next = store.nextGoal {
-                                    row("Goal", MoneyFormat.string(next.target, compact: true))
-                                }
-                            }
-                        }
-                        BuckPrimaryButton(title: "Buck Yourself", enabled: parsedAmount > 0) {
+                    VStack(spacing: 14) {
+                        amountCard
+                        accountCard(
+                            icon: "creditcard.fill",
+                            title: "Checking Account",
+                            value: MoneyFormat.whole(max(store.checkingBalance - amount, 0))
+                        )
+                        savingsPreview
+                        BuckPrimaryButton(title: "Buck Yourself", enabled: amount > 0 && amount <= store.checkingBalance) {
                             warn = true
                         }
+                        BuckGhostButton(title: "Cancel") { dismiss() }
                     }
-                    .padding(18)
+                    .padding(16)
                 }
             }
         }
-        .background(NeonBackground())
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationBarHidden(false)
+        .background(BuckTheme.lavender)
+        .navigationBarHidden(true)
+        .onAppear {
+            amount = min(4800, max(store.checkingBalance, 0))
+            if store.checkingBalance >= 4800 { amount = 4800 }
+            else { amount = store.checkingBalance }
+        }
         .alert("Are you sure?", isPresented: $warn) {
             Button("Confirm") {
-                if store.buckYourself(amount: parsedAmount) {
+                if store.buckYourself(amount: amount) {
                     success = true
                 } else {
                     error = "Not enough in Checking."
@@ -365,19 +377,118 @@ struct BuckYourselfView: View {
         } message: {
             Text(error ?? "")
         }
+        .sheet(isPresented: $showPad) {
+            VStack {
+                AmountPad(amountText: Binding(
+                    get: { amount == 0 ? "" : String(format: amount.rounded() == amount ? "%.0f" : "%.2f", amount) },
+                    set: { amount = Double($0) ?? 0 }
+                ))
+                BuckPrimaryButton(title: "Done") { showPad = false }
+            }
+            .padding(18)
+            .background(BuckTheme.lavender)
+        }
     }
 
-    private var parsedAmount: Double { Double(amountText) ?? 0 }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label.uppercased())
-                .font(BuckTheme.display(13))
-                .foregroundStyle(BuckTheme.mute)
-            Spacer()
-            Text(value)
-                .font(BuckTheme.display(16))
-                .foregroundStyle(BuckTheme.cream)
+    private var amountCard: some View {
+        VStack(spacing: 12) {
+            Button { showPad = true } label: {
+                Text(MoneyFormat.whole(amount))
+                    .font(BuckTheme.display(44, weight: .bold))
+                    .foregroundStyle(BuckTheme.purple)
+            }
+            .buttonStyle(.plain)
+            HStack {
+                Button {
+                    amount = max(0, amount - 100)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .foregroundStyle(BuckTheme.mute)
+                }
+                Spacer()
+                Text(amount >= store.checkingBalance && store.checkingBalance > 0 ? "Maximum" : "Adjust")
+                    .font(BuckTheme.body(15, weight: .semibold))
+                    .foregroundStyle(BuckTheme.mute)
+                Spacer()
+                Button {
+                    amount = min(store.checkingBalance, amount + 100)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(BuckTheme.mute)
+                }
+            }
+            .padding(.horizontal, 8)
         }
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .background(cardBackground)
+    }
+
+    private func accountCard(icon: String, title: String, value: String) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 6).fill(BuckTheme.purple).frame(width: 28, height: 22)
+                Image(systemName: icon).font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(BuckTheme.body(14, weight: .semibold))
+                    .foregroundStyle(BuckTheme.mute)
+                Text(value)
+                    .font(BuckTheme.display(20, weight: .bold))
+                    .foregroundStyle(BuckTheme.cream)
+            }
+            Spacer()
+        }
+        .padding(14)
+        .background(cardBackground)
+    }
+
+    private var savingsPreview: some View {
+        let after = store.familySavings + amount
+        let goal = store.nextGoal?.target ?? 5_000
+        let progress = min(after / max(goal, 1), 1)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6).fill(BuckTheme.lavenderDeep).frame(width: 28, height: 22)
+                    Image(systemName: "banknote.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(BuckTheme.purple)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Family Savings")
+                        .font(BuckTheme.body(14, weight: .semibold))
+                        .foregroundStyle(BuckTheme.mute)
+                    Text(MoneyFormat.whole(after))
+                        .font(BuckTheme.display(20, weight: .bold))
+                        .foregroundStyle(BuckTheme.cream)
+                }
+                Spacer()
+            }
+            HStack(spacing: 6) {
+                Image(systemName: after >= goal ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(BuckTheme.purple)
+                Text(goalChip(goal))
+                    .font(BuckTheme.body(13, weight: .semibold))
+                    .foregroundStyle(BuckTheme.purple)
+            }
+            LimitBar(progress: progress, pending: false)
+        }
+        .padding(14)
+        .background(cardBackground)
+    }
+
+    private var cardBackground: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(Color.white)
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(BuckTheme.cardBorder, lineWidth: 1.2)
+            )
+    }
+
+    private func goalChip(_ goal: Double) -> String {
+        if goal >= 1_000_000 { return "Goal $\(Int(goal / 1_000_000))M" }
+        if goal >= 1_000 { return "Goal $\(Int(goal / 1_000))K" }
+        return "Goal \(MoneyFormat.whole(goal))"
     }
 }
