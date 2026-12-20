@@ -2,17 +2,51 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var store: FleecaStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if store.hasCompletedOnboarding {
-                MainTabs()
-            } else {
-                OnboardingView()
+        ZStack(alignment: .top) {
+            Group {
+                if store.showSplash {
+                    SplashView()
+                        .transition(.opacity)
+                } else if store.hasCompletedOnboarding {
+                    MainTabs()
+                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                } else {
+                    OnboardingView()
+                        .transition(.opacity)
+                }
+            }
+
+            if let banner = store.inAppBanner, !store.showSplash {
+                InAppBannerView(banner: banner)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(2)
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.86), value: store.showSplash)
+        .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.84), value: store.inAppBanner?.id)
         .sheet(item: $store.presentedSheet) { sheet in
             sheetView(sheet)
+        }
+        .alert("Unfreeze card?", isPresented: $store.unfreezeConfirmVisible) {
+            Button("Unfreeze · $2.50") {
+                store.confirmUnfreeze()
+            }
+            Button("Keep frozen", role: .cancel) {
+                store.cancelUnfreeze()
+            }
+        } message: {
+            Text("The freeze was $1.50. The thaw is $2.50. Your card comes back on immediately.")
+        }
+        .onAppear {
+            guard store.showSplash else { return }
+            let delay = reduceMotion ? 0.4 : 1.35
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                store.showSplash = false
+            }
         }
     }
 
@@ -43,6 +77,8 @@ struct RootView: View {
             FeesView(asSheet: true)
         case .services:
             ServicesView()
+        case .spendingLimit:
+            SpendingLimitView()
         }
     }
 }
@@ -65,6 +101,7 @@ struct MainTabs: View {
             HStack {
                 ForEach(AppTab.allCases) { tab in
                     Button {
+                        FleecaHaptics.select()
                         store.selectedTab = tab
                     } label: {
                         VStack(spacing: 4) {
@@ -76,7 +113,7 @@ struct MainTabs: View {
                         .foregroundColor(store.selectedTab == tab ? FleecaTheme.fleeca : FleecaTheme.ink.opacity(0.4))
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressScaleStyle())
                 }
             }
             .padding(.top, 10)

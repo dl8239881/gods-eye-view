@@ -32,6 +32,36 @@ enum TransactionKind: String, Codable {
     case request
 }
 
+enum IncomingPace: String, Codable, CaseIterable, Identifiable {
+    case rare
+    case normal
+    case frequent
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .rare: return "Rare"
+        case .normal: return "Normal"
+        case .frequent: return "Frequent"
+        }
+    }
+
+    var interval: TimeInterval {
+        switch self {
+        case .rare: return 180
+        case .normal: return 70
+        case .frequent: return 28
+        }
+    }
+}
+
+struct InAppBanner: Equatable, Identifiable {
+    var id = UUID()
+    var title: String
+    var body: String
+}
+
 struct LedgerEntry: Identifiable, Codable, Equatable {
     var id: UUID
     var title: String
@@ -251,6 +281,91 @@ struct PersistedState: Codable {
     var creditRequest: CreditRequest?
     var rentedBox: String?
     var unreadCount: Int
+    var spendingLimitEnabled: Bool
+    var incomingActivity: Bool
+    var incomingPace: IncomingPace
+    var appliedIncomingIDs: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case holderName, accountLast4, newAccountLast4, balance, transactions, contacts, inbox
+        case cardFrozen, contactless, onlinePayments, spendingLimit, chargeNotifications, notificationFees
+        case hasCompletedOnboarding, advisorBooking, creditRequest, rentedBox, unreadCount
+        case spendingLimitEnabled, incomingActivity, incomingPace, appliedIncomingIDs
+    }
+
+    init(
+        holderName: String,
+        accountLast4: String,
+        newAccountLast4: String,
+        balance: Double,
+        transactions: [LedgerEntry],
+        contacts: [Contact],
+        inbox: [InboxItem],
+        cardFrozen: Bool,
+        contactless: Bool,
+        onlinePayments: Bool,
+        spendingLimit: Double,
+        chargeNotifications: Bool,
+        notificationFees: Bool,
+        hasCompletedOnboarding: Bool,
+        advisorBooking: AdvisorBooking?,
+        creditRequest: CreditRequest?,
+        rentedBox: String?,
+        unreadCount: Int,
+        spendingLimitEnabled: Bool = false,
+        incomingActivity: Bool = true,
+        incomingPace: IncomingPace = .normal,
+        appliedIncomingIDs: [String] = []
+    ) {
+        self.holderName = holderName
+        self.accountLast4 = accountLast4
+        self.newAccountLast4 = newAccountLast4
+        self.balance = balance
+        self.transactions = transactions
+        self.contacts = contacts
+        self.inbox = inbox
+        self.cardFrozen = cardFrozen
+        self.contactless = contactless
+        self.onlinePayments = onlinePayments
+        self.spendingLimit = spendingLimit
+        self.chargeNotifications = chargeNotifications
+        self.notificationFees = notificationFees
+        self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.advisorBooking = advisorBooking
+        self.creditRequest = creditRequest
+        self.rentedBox = rentedBox
+        self.unreadCount = unreadCount
+        self.spendingLimitEnabled = spendingLimitEnabled
+        self.incomingActivity = incomingActivity
+        self.incomingPace = incomingPace
+        self.appliedIncomingIDs = appliedIncomingIDs
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        holderName = try container.decode(String.self, forKey: .holderName)
+        accountLast4 = try container.decode(String.self, forKey: .accountLast4)
+        newAccountLast4 = try container.decode(String.self, forKey: .newAccountLast4)
+        balance = try container.decode(Double.self, forKey: .balance)
+        transactions = try container.decode([LedgerEntry].self, forKey: .transactions)
+        contacts = try container.decode([Contact].self, forKey: .contacts)
+        inbox = try container.decode([InboxItem].self, forKey: .inbox)
+        cardFrozen = try container.decode(Bool.self, forKey: .cardFrozen)
+        contactless = try container.decode(Bool.self, forKey: .contactless)
+        onlinePayments = try container.decode(Bool.self, forKey: .onlinePayments)
+        spendingLimit = try container.decode(Double.self, forKey: .spendingLimit)
+        chargeNotifications = try container.decode(Bool.self, forKey: .chargeNotifications)
+        notificationFees = try container.decode(Bool.self, forKey: .notificationFees)
+        hasCompletedOnboarding = try container.decode(Bool.self, forKey: .hasCompletedOnboarding)
+        advisorBooking = try container.decodeIfPresent(AdvisorBooking.self, forKey: .advisorBooking)
+        creditRequest = try container.decodeIfPresent(CreditRequest.self, forKey: .creditRequest)
+        rentedBox = try container.decodeIfPresent(String.self, forKey: .rentedBox)
+        unreadCount = try container.decode(Int.self, forKey: .unreadCount)
+        spendingLimitEnabled = try container.decodeIfPresent(Bool.self, forKey: .spendingLimitEnabled) ?? false
+        incomingActivity = try container.decodeIfPresent(Bool.self, forKey: .incomingActivity) ?? true
+        incomingPace = try container.decodeIfPresent(IncomingPace.self, forKey: .incomingPace) ?? .normal
+        appliedIncomingIDs = try container.decodeIfPresent([String].self, forKey: .appliedIncomingIDs) ?? []
+    }
 }
 
 enum SeedData {
@@ -313,7 +428,11 @@ enum SeedData {
             advisorBooking: nil,
             creditRequest: nil,
             rentedBox: nil,
-            unreadCount: 0
+            unreadCount: 0,
+            spendingLimitEnabled: false,
+            incomingActivity: true,
+            incomingPace: .normal,
+            appliedIncomingIDs: []
         )
     }
 }

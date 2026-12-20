@@ -7,13 +7,13 @@ Artwork, the EE mark, and the debit card are original.
 ## Features
 
 - Home: Free Money Checking ··4471, available balance, fees pending, Pay, today's transactions
-- Debit card with freeze ($1.50), contactless, online payments, $500 daily limit, $25 replacement
+- Debit card with freeze ($1.50) and unfreeze ($2.50), contactless, online payments, adjustable spending limit (unlimited by default), $25 replacement
 - Tilt-reactive sheen and flip to the back
 - Branches in Vice City and Los Santos, with open-now status and a Miami map
 - Account opened: processing fee $4.99, welcome gift $0.00, first notification fee on us
 - Book an advisor in two taps, safe deposit box 167, Fleeca Card APR on request
 - Pay, send, and request with a tiny fee; GTA contacts
-- Local notifications for every charge, plus a rate-limited $0.08 notification fee
+- Local notifications for charges, payments, requests, freeze/unfreeze, bookings, and incoming activity, plus a rate-limited $0.08 notification fee
 - Changeable account holder and contacts; long-press the balance to edit it
 - State persisted on device
 

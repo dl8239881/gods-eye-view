@@ -2,9 +2,11 @@ import SwiftUI
 
 struct CardsView: View {
     @EnvironmentObject private var store: FleecaStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var tilt = TiltMonitor()
     @State private var flipped = false
     @State private var showBack = ProcessInfo.processInfo.arguments.contains("cardBack")
+    @State private var frost: CGFloat = 0
 
     var body: some View {
         ScrollView {
@@ -23,12 +25,14 @@ struct CardsView: View {
                     last4: store.accountLast4,
                     holder: store.holderName,
                     frozen: store.cardFrozen,
+                    frost: frost,
                     flipped: flipped || showBack,
                     pitch: tilt.pitch,
                     roll: tilt.roll
                 )
                 .onTapGesture {
-                    withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+                    FleecaHaptics.tap()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.82)) {
                         flipped.toggle()
                         showBack = false
                     }
@@ -43,15 +47,25 @@ struct CardsView: View {
                     toggleRow("Freeze card", isOn: Binding(
                         get: { store.cardFrozen },
                         set: { newValue in
-                            if newValue { store.freezeCard() }
+                            if newValue {
+                                store.freezeCard()
+                            } else {
+                                store.requestUnfreeze()
+                            }
                         }
-                    ), enabled: !store.cardFrozen)
+                    ))
                     Divider()
                     toggleRow("Contactless", isOn: $store.contactless)
                     Divider()
                     toggleRow("Online payments", isOn: $store.onlinePayments)
                     Divider()
-                    infoRow("Spending limit", "$500 a day")
+                    Button {
+                        FleecaHaptics.tap()
+                        store.presentedSheet = .spendingLimit
+                    } label: {
+                        infoRow("Spending limit", store.spendingLimitLabel)
+                    }
+                    .buttonStyle(.plain)
                     Divider()
                     Button {
                         store.replaceCard()
@@ -67,25 +81,51 @@ struct CardsView: View {
                 .onChange(of: store.onlinePayments) { _ in store.persist() }
 
                 if store.freezeBannerVisible || store.cardFrozen {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 10) {
                         Text("Card frozen.")
                             .font(.system(size: 15, weight: .semibold))
-                        Text("A freeze fee of $1.50 has been applied. To unfreeze, call us during branch hours.")
+                        Text("A freeze fee of $1.50 has been applied. Unfreeze here. The thaw is $2.50.")
                             .font(.system(size: 13))
                             .foregroundColor(FleecaTheme.vault.opacity(0.8))
+                        Button {
+                            store.requestUnfreeze()
+                        } label: {
+                            Text("Unfreeze card")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(FleecaTheme.fleeca)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(PressScaleStyle())
                     }
                     .foregroundColor(FleecaTheme.vault)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(FleecaTheme.mintSoft)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .padding(20)
+            .padding(.bottom, 28)
         }
         .background(FleecaTheme.paper)
-        .onAppear { tilt.start() }
+        .onAppear {
+            tilt.start()
+            frost = store.cardFrozen ? 1 : 0
+        }
         .onDisappear { tilt.stop() }
+        .onChange(of: store.cardFrozen) { frozen in
+            if reduceMotion {
+                frost = frozen ? 1 : 0
+            } else {
+                withAnimation(.easeInOut(duration: frozen ? 0.7 : 0.85)) {
+                    frost = frozen ? 1 : 0
+                }
+            }
+        }
     }
 
     private func toggleRow(_ title: String, isOn: Binding<Bool>, enabled: Bool = true) -> some View {
@@ -113,10 +153,55 @@ struct CardsView: View {
     }
 }
 
+struct SpendingLimitView: View {
+    @EnvironmentObject private var store: FleecaStore
+    @State private var enabled = false
+    @State private var amountText = "500"
+
+    var body: some View {
+        SheetChrome(title: "Spending limit", onClose: { store.presentedSheet = nil }) {
+            VStack(alignment: .leading, spacing: 16) {
+                Toggle("Daily limit", isOn: $enabled)
+                    .tint(FleecaTheme.fleeca)
+                if enabled {
+                    TextField("Amount", text: $amountText)
+                        .keyboardType(.decimalPad)
+                        .font(.system(size: 28, weight: .bold).monospacedDigit())
+                        .padding()
+                        .background(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                } else {
+                    Text("Unlimited")
+                        .font(.system(size: 28, weight: .heavy))
+                        .foregroundColor(FleecaTheme.fleeca)
+                }
+                Text("Turn the limit off for unlimited spending.")
+                    .font(.system(size: 13))
+                    .foregroundColor(FleecaTheme.ink.opacity(0.5))
+                PrimaryButton(title: "Save") {
+                    store.spendingLimitEnabled = enabled
+                    if let value = Double(amountText.replacingOccurrences(of: ",", with: "")), value > 0 {
+                        store.spendingLimit = value
+                    }
+                    store.persist()
+                    store.presentedSheet = nil
+                }
+                Spacer()
+            }
+            .padding(20)
+            .onAppear {
+                enabled = store.spendingLimitEnabled
+                amountText = String(format: "%.0f", store.spendingLimit)
+            }
+        }
+    }
+}
+
 struct FleecaDebitCard: View {
     let last4: String
     let holder: String
     let frozen: Bool
+    var frost: CGFloat = 0
     let flipped: Bool
     let pitch: Double
     let roll: Double
@@ -130,8 +215,8 @@ struct FleecaDebitCard: View {
                 .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
         }
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
-        .rotation3DEffect(.degrees(roll * 10), axis: (x: 0, y: 1, z: 0))
-        .rotation3DEffect(.degrees(-pitch * 8), axis: (x: 1, y: 0, z: 0))
+        .rotation3DEffect(.degrees(roll * 12), axis: (x: 0, y: 1, z: 0))
+        .rotation3DEffect(.degrees(-pitch * 9), axis: (x: 1, y: 0, z: 0))
         .shadow(color: Color(red: 0.02, green: 0.16, blue: 0.07).opacity(0.35), radius: 16, y: 10)
     }
 
@@ -166,9 +251,24 @@ struct FleecaDebitCard: View {
             .foregroundColor(.white)
             .padding(18)
 
-            if frozen {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.white.opacity(0.45))
+            frostOverlay
+        }
+        .frame(height: 210)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var frostOverlay: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(0.18 + 0.32 * frost))
+                .mask(
+                    LinearGradient(
+                        colors: [.white, .white.opacity(0.2), .clear],
+                        startPoint: .topLeading,
+                        endPoint: UnitPoint(x: 0.2 + 0.9 * frost, y: 0.2 + 0.9 * frost)
+                    )
+                )
+            if frost > 0.15 {
                 HStack(spacing: 6) {
                     Image(systemName: "snowflake")
                     Text("Frozen")
@@ -179,11 +279,11 @@ struct FleecaDebitCard: View {
                 .padding(.vertical, 8)
                 .background(Color.white.opacity(0.92))
                 .clipShape(Capsule())
+                .opacity(Double(frost))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(height: 210)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .allowsHitTesting(false)
     }
 
     private var back: some View {
@@ -220,7 +320,7 @@ struct FleecaDebitCard: View {
                 .foregroundColor(.white.opacity(0.85))
                 .padding(.horizontal, 18)
                 Spacer()
-                Text("Fees apply. Call during branch hours.")
+                Text("Fees apply.")
                     .font(.system(size: 10))
                     .foregroundColor(.white.opacity(0.55))
                     .padding(.bottom, 16)

@@ -7,6 +7,7 @@ struct FleecaToggle: View {
     var body: some View {
         Button {
             guard enabled else { return }
+            FleecaHaptics.select()
             isOn.toggle()
         } label: {
             ZStack(alignment: isOn ? .trailing : .leading) {
@@ -82,7 +83,10 @@ struct CircleAction: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            FleecaHaptics.tap()
+            action()
+        } label: {
             VStack(spacing: 6) {
                 ZStack {
                     Circle()
@@ -98,7 +102,7 @@ struct CircleAction: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
     }
 }
 
@@ -130,7 +134,10 @@ struct PrimaryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            FleecaHaptics.press()
+            action()
+        } label: {
             Text(title)
                 .font(.system(size: 16, weight: .semibold))
                 .frame(maxWidth: .infinity)
@@ -140,6 +147,6 @@ struct PrimaryButton: View {
                 .clipShape(Capsule())
         }
         .disabled(!enabled)
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
     }
 }

@@ -53,7 +53,13 @@ enum FleecaFormat {
         formatter.maximumFractionDigits = 2
         formatter.groupingSeparator = ","
         formatter.usesGroupingSeparator = true
-        let number = formatter.string(from: NSNumber(value: abs(value))) ?? String(format: "%.2f", abs(value))
+        let magnitude = abs(value)
+        if magnitude >= 1_000_000_000_000 {
+            let compact = magnitude / 1_000_000_000_000
+            let number = String(format: "%.2fT", compact)
+            return signedPrefix(value, signed: signed) + "$\(number)"
+        }
+        let number = formatter.string(from: NSNumber(value: magnitude)) ?? String(format: "%.2f", magnitude)
         let formatted = "$\(number)"
         if signed {
             if value > 0 { return "+\(formatted)" }
@@ -62,6 +68,16 @@ enum FleecaFormat {
             return "-\(formatted)"
         }
         return formatted
+    }
+
+    private static func signedPrefix(_ value: Double, signed: Bool) -> String {
+        if signed {
+            if value > 0 { return "+" }
+            if value < 0 { return "-" }
+        } else if value < 0 {
+            return "-"
+        }
+        return ""
     }
 
     static func dayLabel(_ date: Date) -> String {

@@ -32,6 +32,9 @@ struct OnboardingView: View {
             }
             .padding(22)
         }
+        .onAppear {
+            store.requestNotificationPermission()
+        }
     }
 
     private var formCard: some View {

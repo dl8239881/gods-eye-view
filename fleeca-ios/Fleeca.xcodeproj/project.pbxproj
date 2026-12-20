@@ -11,7 +11,9 @@
 		090AECDC87355749FF68D893 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7EDCD07EC2666B65D09B122 /* OnboardingView.swift */; };
 		0B4F105F849CB40429C07BCE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCF614709BAF1E13CF17148 /* Models.swift */; };
 		0C3D97225C2322E5ADA3D15C /* FleecaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AACBC3A254EB1251D65A24C /* FleecaTheme.swift */; };
+		104AB824C37FB9F93AA90582 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */; };
 		205C3DC893B7AAB2F63DF932 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432F13E36F88555E9FF4D075 /* Components.swift */; };
+		3B2814A9B04965D7010462F3 /* FleecaHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */; };
 		40C1C7213B77D76AB40F1484 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E905DFA1D1ED32F10C574C9 /* RootView.swift */; };
 		583DD9C9E6D2896A5C620F74 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EC8B2FA2C0D0BBAC0B7B4A /* TiltMonitor.swift */; };
 		65C1EDCC46E0152E9EFDECD9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3A56C895099BA2EDC60415 /* HomeView.swift */; };
@@ -28,11 +30,13 @@
 
 /* Begin PBXFileReference section */
 		0B85382B8234166E6A2BFF7F /* CardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsView.swift; sourceTree = "<group>"; };
+		1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		33336D0DBE937D82F2349E12 /* FeesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeesView.swift; sourceTree = "<group>"; };
 		3AACBC3A254EB1251D65A24C /* FleecaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaTheme.swift; sourceTree = "<group>"; };
 		3FB92D909A166E8AF78CCB1D /* PayFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayFlowViews.swift; sourceTree = "<group>"; };
 		41D93B9551656C85231435B9 /* NotificationsSettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsSettingsViews.swift; sourceTree = "<group>"; };
 		432F13E36F88555E9FF4D075 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaHaptics.swift; sourceTree = "<group>"; };
 		4E24423E28E164D3218EF795 /* BranchesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchesView.swift; sourceTree = "<group>"; };
 		5DCF614709BAF1E13CF17148 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		6E905DFA1D1ED32F10C574C9 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -70,6 +74,14 @@
 				DB44A184D7D90328A7C569C6 /* Fleeca */,
 				61FA09F19361EF78610488F6 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		5CC89AE7DBA3E5C4F99715CB /* Haptics */ = {
+			isa = PBXGroup;
+			children = (
+				4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */,
+			);
+			path = Haptics;
 			sourceTree = "<group>";
 		};
 		61FA09F19361EF78610488F6 /* Products */ = {
@@ -117,6 +129,7 @@
 			children = (
 				D12F86790D6EA9FBB12A98DF /* Assets.xcassets */,
 				1D8FDBFD1EFF85589B116455 /* App */,
+				5CC89AE7DBA3E5C4F99715CB /* Haptics */,
 				AA64F8F3C04B4AD266963669 /* Models */,
 				C721341354BA1FDCA7637EDD /* Motion */,
 				D79E8F6AA2DEB24F39DEEE59 /* Notifications */,
@@ -140,6 +153,7 @@
 				3FB92D909A166E8AF78CCB1D /* PayFlowViews.swift */,
 				6E905DFA1D1ED32F10C574C9 /* RootView.swift */,
 				D1540C4E3F4D01BD5F67CBEB /* ServicesViews.swift */,
+				1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -220,6 +234,7 @@
 				6B56583412FC2F8638B52003 /* FeeNotifier.swift in Sources */,
 				025837631D7950E36BCDCA84 /* FeesView.swift in Sources */,
 				7F5A71AE95862566D2EBEA65 /* FleecaApp.swift in Sources */,
+				3B2814A9B04965D7010462F3 /* FleecaHaptics.swift in Sources */,
 				D8A91C653F96F38D18D433AA /* FleecaStore.swift in Sources */,
 				0C3D97225C2322E5ADA3D15C /* FleecaTheme.swift in Sources */,
 				65C1EDCC46E0152E9EFDECD9 /* HomeView.swift in Sources */,
@@ -229,6 +244,7 @@
 				C6771A0D642591B2A78E8084 /* PayFlowViews.swift in Sources */,
 				40C1C7213B77D76AB40F1484 /* RootView.swift in Sources */,
 				B99A01EBD2DE075984F2894D /* ServicesViews.swift in Sources */,
+				104AB824C37FB9F93AA90582 /* SplashView.swift in Sources */,
 				583DD9C9E6D2896A5C620F74 /* TiltMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -244,7 +260,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Fleeca/Info.plist;
@@ -252,7 +268,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.fleeca;
 				PRODUCT_NAME = Fleeca;
 				SDKROOT = iphoneos;
@@ -270,7 +286,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Fleeca/Info.plist;
@@ -278,7 +294,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.fleeca;
 				PRODUCT_NAME = Fleeca;
 				SDKROOT = iphoneos;

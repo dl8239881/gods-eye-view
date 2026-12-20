@@ -65,13 +65,40 @@ struct SettingsView: View {
 
                 Section("Notifications") {
                     Toggle("Charge notifications", isOn: $store.chargeNotifications)
-                        .onChange(of: store.chargeNotifications) { _ in store.persist() }
+                        .onChange(of: store.chargeNotifications) { _ in
+                            store.persist()
+                            store.scheduleIncomingActivity()
+                        }
                     Toggle("Notification fees", isOn: $store.notificationFees)
                         .onChange(of: store.notificationFees) { _ in store.persist() }
+                    Toggle("Incoming activity", isOn: $store.incomingActivity)
+                        .onChange(of: store.incomingActivity) { _ in
+                            store.persist()
+                            store.scheduleIncomingActivity()
+                        }
+                    Picker("Incoming pace", selection: $store.incomingPace) {
+                        ForEach(IncomingPace.allCases) { pace in
+                            Text(pace.title).tag(pace)
+                        }
+                    }
+                    .onChange(of: store.incomingPace) { _ in
+                        store.persist()
+                        store.scheduleIncomingActivity()
+                    }
+                    if store.notificationStatus == .denied {
+                        Button("Enable notifications in Settings") {
+                            FeeNotifier.shared.openSystemSettings()
+                        }
+                    } else if store.notificationStatus != .authorized {
+                        Button("Allow notifications") {
+                            store.requestNotificationPermission()
+                        }
+                    }
                     Text("Each notice is $0.08. The fee itself sends another notice.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }
+                .onAppear { store.refreshNotificationStatus() }
 
                 Section("Contacts") {
                     ForEach(store.contacts) { contact in

@@ -55,6 +55,7 @@ struct PayFlowView: View {
             if mode == .pay {
                 ForEach(merchants, id: \.self) { name in
                     Button {
+                        FleecaHaptics.select()
                         merchant = name
                     } label: {
                         HStack {
@@ -75,6 +76,7 @@ struct PayFlowView: View {
             } else {
                 ForEach(store.contacts) { contact in
                     Button {
+                        FleecaHaptics.select()
                         selectedContact = contact
                     } label: {
                         HStack(spacing: 12) {
@@ -127,7 +129,7 @@ struct PayFlowView: View {
 
     private var success: some View {
         VStack(spacing: 14) {
-            FleecaMark(size: 56)
+            SuccessCheckmark()
             Text(successTitle)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundColor(FleecaTheme.ink)
@@ -170,6 +172,10 @@ struct PayFlowView: View {
                 store.requestMoney(from: contact, amount: amount)
             }
         }
-        done = true
+        if canSubmit {
+            done = true
+        } else {
+            FleecaHaptics.error()
+        }
     }
 }

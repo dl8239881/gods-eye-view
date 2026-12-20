@@ -57,6 +57,7 @@ struct FeesView: View {
             feeLine("ATM fee", "$2.50")
             feeLine("Notification fee", "$0.08")
             feeLine("Card freeze", "$1.50")
+            feeLine("Card unfreeze", "$2.50")
             feeLine("Card replacement", "$25.00")
             feeLine("Safe deposit box 167", "$167.00 / year")
         }

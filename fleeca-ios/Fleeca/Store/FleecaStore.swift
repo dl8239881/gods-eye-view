@@ -1,6 +1,8 @@
 import Combine
 import Foundation
 import SwiftUI
+import UIKit
+import UserNotifications
 
 @MainActor
 final class FleecaStore: ObservableObject {
@@ -15,8 +17,11 @@ final class FleecaStore: ObservableObject {
     @Published var contactless: Bool
     @Published var onlinePayments: Bool
     @Published var spendingLimit: Double
+    @Published var spendingLimitEnabled: Bool
     @Published var chargeNotifications: Bool
     @Published var notificationFees: Bool
+    @Published var incomingActivity: Bool
+    @Published var incomingPace: IncomingPace
     @Published var hasCompletedOnboarding: Bool
     @Published var advisorBooking: AdvisorBooking?
     @Published var creditRequest: CreditRequest?
@@ -25,26 +30,23 @@ final class FleecaStore: ObservableObject {
     @Published var selectedTab: AppTab = .home
     @Published var presentedSheet: AppSheet?
     @Published var freezeBannerVisible = false
+    @Published var inAppBanner: InAppBanner?
+    @Published var notificationStatus: UNAuthorizationStatus = .notDetermined
+    @Published var showSplash = true
+    @Published var unfreezeConfirmVisible = false
+    @Published var lastUnfreezeMessage: String?
 
     private let storageKey = "fleeca.bank.state.v1"
     private var pendingNotificationFees = 0
     private var lastNotificationFeeAt: Date?
     private var notificationFeeWork: DispatchWorkItem?
     private let notificationFeeGap: TimeInterval = 8
+    private var appliedIncomingIDs: [String] = []
+    private var incomingIndex = 0
+    private var bannerClearWork: DispatchWorkItem?
 
     enum AppSheet: Identifiable {
-        case pay
-        case send
-        case request
-        case notifications
-        case settings
-        case advisor
-        case boxes
-        case credit
-        case welcome
-        case editBalance
-        case fees
-        case services
+        case pay, send, request, notifications, settings, advisor, boxes, credit, welcome, editBalance, fees, services, spendingLimit
 
         var id: String {
             switch self {
@@ -60,6 +62,7 @@ final class FleecaStore: ObservableObject {
             case .editBalance: return "editBalance"
             case .fees: return "fees"
             case .services: return "services"
+            case .spendingLimit: return "spendingLimit"
             }
         }
     }
@@ -77,23 +80,29 @@ final class FleecaStore: ObservableObject {
         contactless = seed.contactless
         onlinePayments = seed.onlinePayments
         spendingLimit = seed.spendingLimit
+        spendingLimitEnabled = seed.spendingLimitEnabled
         chargeNotifications = seed.chargeNotifications
         notificationFees = seed.notificationFees
+        incomingActivity = seed.incomingActivity
+        incomingPace = seed.incomingPace
         hasCompletedOnboarding = seed.hasCompletedOnboarding
         advisorBooking = seed.advisorBooking
         creditRequest = seed.creditRequest
         rentedBox = seed.rentedBox
         unreadCount = seed.unreadCount
+        appliedIncomingIDs = seed.appliedIncomingIDs
         load()
         applyLaunchArguments()
+        bindNotifications()
+        refreshNotificationStatus()
     }
 
     var todayTransactions: [LedgerEntry] {
         Array(transactions.prefix(6))
     }
 
-    var feeTransactions: [LedgerEntry] {
-        transactions.filter { $0.kind == .fee || $0.amount < 0 }
+    var spendingLimitLabel: String {
+        spendingLimitEnabled ? "\(FleecaFormat.usd(spendingLimit)) a day" : "Unlimited"
     }
 
     func persist() {
@@ -115,7 +124,11 @@ final class FleecaStore: ObservableObject {
             advisorBooking: advisorBooking,
             creditRequest: creditRequest,
             rentedBox: rentedBox,
-            unreadCount: unreadCount
+            unreadCount: unreadCount,
+            spendingLimitEnabled: spendingLimitEnabled,
+            incomingActivity: incomingActivity,
+            incomingPace: incomingPace,
+            appliedIncomingIDs: appliedIncomingIDs
         )
         if let data = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(data, forKey: storageKey)
@@ -137,18 +150,23 @@ final class FleecaStore: ObservableObject {
         contactless = state.contactless
         onlinePayments = state.onlinePayments
         spendingLimit = state.spendingLimit
+        spendingLimitEnabled = state.spendingLimitEnabled
         chargeNotifications = state.chargeNotifications
         notificationFees = state.notificationFees
+        incomingActivity = state.incomingActivity
+        incomingPace = state.incomingPace
         hasCompletedOnboarding = state.hasCompletedOnboarding
         advisorBooking = state.advisorBooking
         creditRequest = state.creditRequest
         rentedBox = state.rentedBox
         unreadCount = state.unreadCount
+        appliedIncomingIDs = state.appliedIncomingIDs
         freezeBannerVisible = state.cardFrozen
     }
 
     func resetAll() {
         UserDefaults.standard.removeObject(forKey: storageKey)
+        FeeNotifier.shared.cancelIncoming()
         let seed = SeedData.fresh()
         holderName = seed.holderName
         accountLast4 = seed.accountLast4
@@ -161,14 +179,18 @@ final class FleecaStore: ObservableObject {
         contactless = true
         onlinePayments = true
         spendingLimit = 500
+        spendingLimitEnabled = false
         chargeNotifications = true
         notificationFees = true
+        incomingActivity = true
+        incomingPace = .normal
         hasCompletedOnboarding = false
         advisorBooking = nil
         creditRequest = nil
         rentedBox = nil
         unreadCount = 0
         freezeBannerVisible = false
+        appliedIncomingIDs = []
         persist()
     }
 
@@ -184,33 +206,21 @@ final class FleecaStore: ObservableObject {
             skipNotificationFee: true
         )
         transactions.insert(
-            LedgerEntry(
-                title: "Welcome gift",
-                subtitle: "Fleeca · Account opened",
-                amount: 0,
-                date: Date(),
-                kind: .deposit,
-                glyph: "gift"
-            ),
+            LedgerEntry(title: "Welcome gift", subtitle: "Fleeca · Account opened", amount: 0, date: Date(), kind: .deposit, glyph: "gift"),
             at: 0
         )
         transactions.insert(
-            LedgerEntry(
-                title: "Notification fee",
-                subtitle: "First one is on us",
-                amount: 0,
-                date: Date(),
-                kind: .fee,
-                glyph: "bell"
-            ),
+            LedgerEntry(title: "Notification fee", subtitle: "First one is on us", amount: 0, date: Date(), kind: .fee, glyph: "bell"),
             at: 0
         )
         persist()
+        requestNotificationPermission()
     }
 
     func finishOnboarding() {
         hasCompletedOnboarding = true
         persist()
+        scheduleIncomingActivity()
     }
 
     func setBalance(_ value: Double) {
@@ -222,6 +232,7 @@ final class FleecaStore: ObservableObject {
         guard !cardFrozen else { return }
         cardFrozen = true
         freezeBannerVisible = true
+        FleecaHaptics.freeze()
         applyCharge(
             title: "Card freeze fee",
             subtitle: "Fleeca · Debit ··\(accountLast4)",
@@ -232,8 +243,32 @@ final class FleecaStore: ObservableObject {
         )
     }
 
-    func attemptUnfreeze() {
-        // Unfreezing stays a branch-hours phone call, as on the parody site.
+    func requestUnfreeze() {
+        guard cardFrozen else { return }
+        unfreezeConfirmVisible = true
+        FleecaHaptics.tap()
+    }
+
+    func confirmUnfreeze() {
+        unfreezeConfirmVisible = false
+        guard cardFrozen else { return }
+        cardFrozen = false
+        freezeBannerVisible = false
+        lastUnfreezeMessage = "Card unfrozen. A thaw always costs a little more than the freeze."
+        FleecaHaptics.success()
+        applyCharge(
+            title: "Card unfreeze fee",
+            subtitle: "Fleeca · Debit ··\(accountLast4)",
+            amount: -2.50,
+            kind: .fee,
+            glyph: "sun.max",
+            notify: true
+        )
+        showBanner(title: "Card unfrozen", body: "Unfreeze fee $2.50. Your card is ready.")
+    }
+
+    func cancelUnfreeze() {
+        unfreezeConfirmVisible = false
     }
 
     func replaceCard() {
@@ -264,6 +299,7 @@ final class FleecaStore: ObservableObject {
             glyph: "percent",
             notify: true
         )
+        FleecaHaptics.success()
     }
 
     func sendMoney(to contact: Contact, amount: Double) {
@@ -283,6 +319,7 @@ final class FleecaStore: ObservableObject {
             glyph: "arrow.up",
             notify: true
         )
+        FleecaHaptics.success()
     }
 
     func requestMoney(from contact: Contact, amount: Double) {
@@ -304,11 +341,15 @@ final class FleecaStore: ObservableObject {
         )
         unreadCount += 1
         persist()
+        postNotice(title: "Request sent", body: "You asked \(contact.name) for \(FleecaFormat.usd(amount)).")
+        FleecaHaptics.success()
     }
 
     func bookAdvisor(branch: String, slot: String) {
         advisorBooking = AdvisorBooking(branch: branch, slot: slot, bookedAt: Date())
         persist()
+        postNotice(title: "Advisor booked", body: "\(branch) · \(slot). First fifteen minutes free.")
+        FleecaHaptics.success()
     }
 
     func requestCredit() {
@@ -362,6 +403,80 @@ final class FleecaStore: ObservableObject {
         persist()
     }
 
+    func requestNotificationPermission() {
+        FeeNotifier.shared.requestPermission { [weak self] _ in
+            self?.refreshNotificationStatus()
+            self?.scheduleIncomingActivity()
+        }
+    }
+
+    func refreshNotificationStatus() {
+        FeeNotifier.shared.authorizationStatus { [weak self] status in
+            self?.notificationStatus = status
+        }
+    }
+
+    func scheduleIncomingActivity() {
+        guard incomingActivity, chargeNotifications, hasCompletedOnboarding else {
+            FeeNotifier.shared.cancelIncoming()
+            return
+        }
+        let samples = incomingSamples()
+        var events: [(id: String, title: String, body: String, delay: TimeInterval, badge: Int)] = []
+        for offset in 0..<8 {
+            let sample = samples[(incomingIndex + offset) % samples.count]
+            let delay = incomingPace.interval * Double(offset + 1)
+            events.append((
+                id: "fleeca.incoming.\(offset)",
+                title: "Fleeca",
+                body: sample.body,
+                delay: delay,
+                badge: unreadCount + offset + 1
+            ))
+        }
+        FeeNotifier.shared.scheduleIncoming(events: events)
+    }
+
+    func handleAppBecameActive() {
+        refreshNotificationStatus()
+        UNUserNotificationCenter.current().getDeliveredNotifications { [weak self] notes in
+            Task { @MainActor in
+                for note in notes where note.request.identifier.hasPrefix("fleeca.incoming.") {
+                    self?.applyIncoming(from: note)
+                }
+            }
+        }
+        scheduleIncomingActivity()
+    }
+
+    func showBanner(title: String, body: String) {
+        inAppBanner = InAppBanner(title: title, body: body)
+        bannerClearWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.inAppBanner = nil
+        }
+        bannerClearWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.2, execute: work)
+    }
+
+    private func bindNotifications() {
+        FeeNotifier.shared.onForegroundNotification = { [weak self] notification in
+            Task { @MainActor in
+                self?.applyIncoming(from: notification)
+                self?.showBanner(
+                    title: notification.request.content.title,
+                    body: notification.request.content.body
+                )
+            }
+        }
+        FeeNotifier.shared.onOpenedNotification = { [weak self] response in
+            Task { @MainActor in
+                self?.applyIncoming(from: response.notification)
+                self?.presentedSheet = .notifications
+            }
+        }
+    }
+
     private func applyCharge(
         title: String,
         subtitle: String,
@@ -369,7 +484,8 @@ final class FleecaStore: ObservableObject {
         kind: TransactionKind,
         glyph: String,
         notify: Bool,
-        skipNotificationFee: Bool = false
+        skipNotificationFee: Bool = false,
+        systemNotify: Bool = true
     ) {
         let entry = LedgerEntry(
             title: title,
@@ -382,8 +498,11 @@ final class FleecaStore: ObservableObject {
         transactions.insert(entry, at: 0)
         balance += amount
         persist()
+        if kind == .fee {
+            FleecaHaptics.thud()
+        }
 
-        guard notify, chargeNotifications else { return }
+        guard notify else { return }
         unreadCount += 1
         inbox.insert(
             InboxItem(
@@ -394,12 +513,30 @@ final class FleecaStore: ObservableObject {
             at: 0
         )
         persist()
-        FeeNotifier.shared.post(
-            title: "Fleeca",
-            body: "\(title) \(FleecaFormat.usd(amount, signed: true))",
-            badge: unreadCount
-        )
+        if chargeNotifications {
+            if systemNotify {
+                FeeNotifier.shared.post(
+                    title: "Fleeca",
+                    body: "\(title) \(FleecaFormat.usd(amount, signed: true))",
+                    badge: unreadCount
+                )
+            }
+            showBanner(title: title, body: FleecaFormat.usd(amount, signed: true))
+        }
         if notificationFees && !skipNotificationFee && amount != 0 {
+            enqueueNotificationFee()
+        }
+    }
+
+    private func postNotice(title: String, body: String) {
+        unreadCount += 1
+        inbox.insert(InboxItem(title: title, body: body), at: 0)
+        persist()
+        if chargeNotifications {
+            FeeNotifier.shared.post(title: "Fleeca", body: "\(title). \(body)", badge: unreadCount)
+            showBanner(title: title, body: body)
+        }
+        if notificationFees {
             enqueueNotificationFee()
         }
     }
@@ -452,6 +589,7 @@ final class FleecaStore: ObservableObject {
             at: 0
         )
         persist()
+        FleecaHaptics.thud()
         if chargeNotifications {
             FeeNotifier.shared.post(
                 title: "Fleeca",
@@ -461,10 +599,57 @@ final class FleecaStore: ObservableObject {
         }
     }
 
+    private func applyIncoming(from notification: UNNotification) {
+        let id = notification.request.identifier
+        guard id.hasPrefix("fleeca.incoming.") else { return }
+        let stamp = "\(id)-\(Int(notification.date.timeIntervalSince1970))"
+        guard !appliedIncomingIDs.contains(stamp) else { return }
+        appliedIncomingIDs.append(stamp)
+        if appliedIncomingIDs.count > 40 {
+            appliedIncomingIDs.removeFirst(appliedIncomingIDs.count - 40)
+        }
+        incomingIndex += 1
+        let sample = incomingSamples()[incomingIndex % incomingSamples().count]
+        applyCharge(
+            title: sample.title,
+            subtitle: sample.subtitle,
+            amount: sample.amount,
+            kind: sample.kind,
+            glyph: sample.glyph,
+            notify: true,
+            skipNotificationFee: false,
+            systemNotify: false
+        )
+        persist()
+    }
+
+    private func incomingSamples() -> [(title: String, subtitle: String, amount: Double, kind: TransactionKind, glyph: String, body: String)] {
+        let sender = contacts.first?.name ?? "Franklin Clinton"
+        return [
+            ("Deposit", "\(sender) · Fleeca", 85.00, .deposit, "arrow.down", "\(sender) sent you $85.00"),
+            ("Sprunk", "Vice Beach", -1.25, .purchase, "S", "Sprunk -$1.25 · Vice Beach"),
+            ("ATM fee", "Ocean Drive", -2.50, .fee, "banknote", "ATM fee -$2.50 · Ocean Drive"),
+            ("Payment received", "Lamar Davis · Fleeca", 40.00, .deposit, "arrow.down", "Lamar Davis paid you $40.00"),
+            ("Bean Machine", "Downtown", -4.75, .purchase, "B", "Bean Machine -$4.75")
+        ]
+    }
+
     private func applyLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-FleecaSkipSplash") {
+            showSplash = false
+        }
+        if args.contains("-FleecaNotifyDemo") {
+            hasCompletedOnboarding = true
+            showSplash = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard let self else { return }
+                self.postNotice(title: "ATM fee", body: "-$2.50 · Ocean Drive")
+            }
+        }
         guard let index = args.firstIndex(of: "-FleecaScreen"), args.indices.contains(index + 1) else { return }
         hasCompletedOnboarding = true
+        showSplash = false
         let screen = args[index + 1]
         switch screen {
         case "home":

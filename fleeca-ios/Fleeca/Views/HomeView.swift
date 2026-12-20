@@ -18,6 +18,7 @@ struct HomeView: View {
                 FleecaWordmark(color: .white, size: 20)
                 Spacer()
                 Button {
+                    FleecaHaptics.tap()
                     store.presentedSheet = .services
                 } label: {
                     Image(systemName: "square.grid.2x2")
@@ -29,6 +30,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 Button {
+                    FleecaHaptics.tap()
                     store.presentedSheet = .notifications
                 } label: {
                     ZStack(alignment: .topTrailing) {
@@ -39,10 +41,14 @@ struct HomeView: View {
                             .background(Color.white.opacity(0.15))
                             .clipShape(Circle())
                         if store.unreadCount > 0 {
-                            Circle()
-                                .fill(FleecaTheme.badge)
-                                .frame(width: 9, height: 9)
-                                .offset(x: 1, y: -1)
+                            Text(store.unreadCount > 9 ? "9+" : "\(store.unreadCount)")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(FleecaTheme.badge)
+                                .clipShape(Capsule())
+                                .offset(x: 6, y: -4)
                         }
                     }
                 }
@@ -55,11 +61,10 @@ struct HomeView: View {
                 .foregroundColor(.white.opacity(0.7))
                 .padding(.top, 22)
 
-            Text(FleecaFormat.usd(store.balance))
-                .font(.system(size: 40, weight: .heavy).monospacedDigit())
-                .foregroundColor(.white)
+            RollingBalanceText(value: store.balance)
                 .padding(.top, 4)
                 .onLongPressGesture {
+                    FleecaHaptics.press()
                     store.presentedSheet = .editBalance
                 }
 
@@ -75,9 +80,11 @@ struct HomeView: View {
                 CircleAction(title: "Pay", symbol: "creditcard") {
                     store.presentedSheet = .pay
                 }
-                CircleAction(title: "Freeze", symbol: "snowflake") {
+                CircleAction(title: store.cardFrozen ? "Unfreeze" : "Freeze", symbol: store.cardFrozen ? "sun.max" : "snowflake") {
                     store.selectedTab = .cards
-                    if !store.cardFrozen {
+                    if store.cardFrozen {
+                        store.requestUnfreeze()
+                    } else {
                         store.freezeCard()
                     }
                 }
@@ -112,8 +119,10 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     ForEach(store.todayTransactions) { entry in
                         TransactionRow(entry: entry)
+                            .transition(.move(edge: .top).combined(with: .opacity))
                         Divider().background(FleecaTheme.ink.opacity(0.05))
                     }
+                    .animation(.spring(response: 0.4, dampingFraction: 0.86), value: store.todayTransactions.map(\.id))
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
@@ -160,6 +169,9 @@ struct EditBalanceView: View {
                     let cleaned = text.replacingOccurrences(of: "$", with: "").replacingOccurrences(of: ",", with: "")
                     if let value = Double(cleaned) {
                         store.setBalance(value)
+                        FleecaHaptics.success()
+                    } else {
+                        FleecaHaptics.error()
                     }
                     store.presentedSheet = nil
                 }
