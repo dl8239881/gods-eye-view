@@ -30,6 +30,7 @@ struct LimitBar: View {
                 Capsule()
                     .fill(BuckTheme.purple)
                     .frame(width: max(8, geo.size.width * progress))
+                    .animation(BuckMotion.spring, value: progress)
             }
         }
         .frame(height: 8)
@@ -54,7 +55,8 @@ struct BuckPrimaryButton: View {
                 )
         }
         .disabled(!enabled)
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
+        .simultaneousGesture(TapGesture().onEnded { BuckHaptics.press() })
         .accessibilityLabel(title)
     }
 }
@@ -75,7 +77,8 @@ struct BuckGhostButton: View {
                         .fill(Color(red: 0.90, green: 0.90, blue: 0.92))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
+        .simultaneousGesture(TapGesture().onEnded { BuckHaptics.tap() })
     }
 }
 
@@ -94,6 +97,7 @@ struct AmountPad: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                 ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"], id: \.self) { key in
                     Button {
+                        BuckHaptics.tap()
                         tap(key)
                     } label: {
                         Text(key)
@@ -134,7 +138,7 @@ struct AmountPad: View {
             let decimals = amountText[amountText.index(after: dot)...]
             if decimals.count >= 2 { return }
         }
-        if amountText.replacingOccurrences(of: ".", with: "").count >= 8 { return }
+        if amountText.replacingOccurrences(of: ".", with: "").count >= 15 { return }
         amountText.append(key)
     }
 }
@@ -218,11 +222,12 @@ struct SuccessBurst: View {
     var body: some View {
         VStack(spacing: 16) {
             ZStack {
+                ConfettiBurst()
                 Circle()
                     .fill(BuckTheme.sunset)
                     .frame(width: 92, height: 92)
                     .scaleEffect(appear ? 1 : 0.4)
-                    .shadow(color: BuckTheme.magenta.opacity(0.7), radius: 20)
+                    .shadow(color: BuckTheme.purple.opacity(0.45), radius: 20)
                 Image(systemName: "checkmark")
                     .font(.system(size: 36, weight: .black))
                     .foregroundStyle(.white)
@@ -238,7 +243,8 @@ struct SuccessBurst: View {
         }
         .padding(28)
         .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.62)) {
+            BuckHaptics.success()
+            withAnimation(BuckMotion.spring) {
                 appear = true
             }
         }
@@ -253,6 +259,7 @@ struct HiddenBalanceEditor: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onLongPressGesture(minimumDuration: 0.7) {
+                BuckHaptics.press()
                 draft = String(format: "%.2f", store.checkingBalance)
                 show = true
             }

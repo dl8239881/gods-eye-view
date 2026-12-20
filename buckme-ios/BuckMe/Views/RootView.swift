@@ -96,10 +96,14 @@ struct RootView: View {
                     onDismiss: { store.dismissBanner() }
                 )
                 .padding(.top, 8)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.asymmetric(
+                    insertion: .move(edge: .top).combined(with: .opacity),
+                    removal: .opacity
+                ))
+                .onAppear { BuckHaptics.warning() }
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.82), value: store.activeBanner?.id)
+        .animation(BuckMotion.reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.38, dampingFraction: 0.62), value: store.activeBanner?.id)
         .sheet(isPresented: $showAlerts) {
             NavigationStack {
                 NotificationsView()
@@ -139,7 +143,8 @@ struct RootView: View {
         HStack {
             ForEach(BuckTab.allCases) { item in
                 Button {
-                    tab = item
+                    BuckHaptics.tap()
+                    withAnimation(BuckMotion.spring) { tab = item }
                 } label: {
                     VStack(spacing: 4) {
                         ZStack(alignment: .topTrailing) {

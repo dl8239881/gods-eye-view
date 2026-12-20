@@ -70,7 +70,12 @@ enum MoneyFormat {
 
     static func string(_ value: Double, compact: Bool = false) -> String {
         let formatter = compact && value.rounded() == value ? Self.compact : currency
+        formatter.maximumFractionDigits = compact && value.rounded() == value ? 0 : 2
         return formatter.string(from: NSNumber(value: value)) ?? "$0.00"
+    }
+
+    static func display(_ value: Double) -> String {
+        string(value, compact: value.rounded() == value)
     }
 
     static func signed(_ value: Double) -> String {

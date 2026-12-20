@@ -56,7 +56,9 @@ struct InboxView: View {
                     HStack(spacing: 10) {
                         if request.direction == .incoming {
                             BuckPrimaryButton(title: "Pay") {
-                                _ = store.payIncoming(request)
+                                if !store.payIncoming(request) {
+                                    BuckHaptics.error()
+                                }
                             }
                         } else {
                             BuckPrimaryButton(title: "Mark Paid") {
@@ -64,6 +66,7 @@ struct InboxView: View {
                             }
                         }
                         BuckGhostButton(title: "Decline") {
+                            BuckHaptics.error()
                             store.decline(request)
                         }
                     }

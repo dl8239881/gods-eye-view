@@ -30,8 +30,9 @@ struct PerksView: View {
                     }
                 }
 
-                if store.checkingLimit < 100_000 {
+                if store.accountTierName == "Checking" {
                     BuckGhostButton(title: "Upgrade to Silver Checking") {
+                        BuckHaptics.success()
                         store.unlockSilverForShow()
                     }
                 }

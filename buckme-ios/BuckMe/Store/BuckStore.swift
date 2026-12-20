@@ -23,6 +23,8 @@ final class BuckStore: ObservableObject {
         }
         migrateSeedContactsIfNeeded()
         refreshLimitFromSavings()
+        settlePendingIfPossible()
+        persist()
     }
 
     var holderName: String { snapshot.holderName }
@@ -37,19 +39,15 @@ final class BuckStore: ObservableObject {
 
     var isPremium: Bool { snapshot.premiumUnlocked || familySavings >= 500_000 }
 
-    var checkingLimit: Double {
-        if isPremium { return 2_000_000 }
-        if snapshot.silverUnlocked || familySavings >= 10_000 { return 100_000 }
-        return 15_000
-    }
+    var checkingLimit: Double { .greatestFiniteMagnitude }
 
     var accountTierName: String {
         if isPremium { return "Premium" }
-        if checkingLimit >= 100_000 { return "Silver" }
+        if snapshot.silverUnlocked || familySavings >= 10_000 { return "Silver" }
         return "Checking"
     }
 
-    var atMaxBalance: Bool { checkingBalance >= checkingLimit - 0.009 }
+    var atMaxBalance: Bool { false }
 
     var pendingEntries: [LedgerEntry] {
         transactions.filter(\.pending)
@@ -353,8 +351,8 @@ final class BuckStore: ObservableObject {
             PerkItem(
                 id: "silver",
                 title: "Silver Checking",
-                detail: "Raises the checking limit from $15,000 to $100,000.",
-                unlocked: checkingLimit >= 100_000,
+                detail: "Silver membership for BuckMe Checking.",
+                unlocked: snapshot.silverUnlocked || familySavings >= 10_000,
                 symbol: "creditcard.fill"
             ),
             PerkItem(
@@ -375,36 +373,27 @@ final class BuckStore: ObservableObject {
     }
 
     private func creditChecking(amount: Double, title: String, subtitle: String, kind: TransactionKind) {
-        let room = max(checkingLimit - snapshot.checkingBalance, 0)
-        let applied = min(amount, room)
-        let overflow = max(amount - applied, 0)
-        snapshot.checkingBalance += applied
-        if overflow > 0 {
-            snapshot.pendingIncoming += overflow
-        }
+        snapshot.checkingBalance += amount
         snapshot.transactions.insert(
             LedgerEntry(
                 title: title,
-                subtitle: overflow > 0 ? "\(subtitle) · pending over limit" : subtitle,
+                subtitle: subtitle,
                 amount: amount,
-                kind: kind,
-                pending: overflow > 0 && applied == 0
+                kind: kind
             ),
             at: 0
         )
         persist()
-        if overflow > 0 {
-            postAlert(body: "Payment pending — checking limit reached", kind: .pendingLimit)
-        }
     }
 
     private func settlePendingIfPossible() {
         guard snapshot.pendingIncoming > 0 else { return }
-        let room = max(checkingLimit - snapshot.checkingBalance, 0)
-        let moved = min(room, snapshot.pendingIncoming)
-        guard moved > 0 else { return }
+        let moved = snapshot.pendingIncoming
         snapshot.checkingBalance += moved
-        snapshot.pendingIncoming -= moved
+        snapshot.pendingIncoming = 0
+        for index in snapshot.transactions.indices where snapshot.transactions[index].pending {
+            snapshot.transactions[index].pending = false
+        }
         snapshot.transactions.insert(
             LedgerEntry(
                 title: "Pending cleared",

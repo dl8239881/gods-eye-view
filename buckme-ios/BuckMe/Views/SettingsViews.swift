@@ -44,7 +44,10 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Toggle(isOn: Binding(
                             get: { store.alertsEnabled },
-                            set: { store.setAlertsEnabled($0) }
+                            set: {
+                                BuckHaptics.tap()
+                                store.setAlertsEnabled($0)
+                            }
                         )) {
                             Text("BANK ALERTS")
                                 .font(BuckTheme.display(16))
@@ -54,7 +57,10 @@ struct SettingsView: View {
 
                         Toggle(isOn: Binding(
                             get: { store.simulatedAlertsEnabled },
-                            set: { store.setSimulatedAlertsEnabled($0) }
+                            set: {
+                                BuckHaptics.tap()
+                                store.setSimulatedAlertsEnabled($0)
+                            }
                         )) {
                             Text("INCOMING ACTIVITY")
                                 .font(BuckTheme.display(16))

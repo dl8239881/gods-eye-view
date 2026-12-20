@@ -24,6 +24,10 @@ struct HomeView: View {
                 .padding(.top, 14)
                 .padding(.bottom, 28)
             }
+            .refreshable {
+                BuckHaptics.tap()
+                store.applyDueSimulatedAlerts()
+            }
         }
         .background(BuckTheme.lavender)
         .navigationBarHidden(true)
@@ -32,11 +36,12 @@ struct HomeView: View {
     private var topBanner: some View {
         HStack(spacing: 8) {
             SpeedyBuckMark(size: 22, color: .white)
-            Text(store.atMaxBalance ? "Max Balance Reached" : "buckme")
+            Text("buckme")
                 .font(BuckTheme.display(16, weight: .bold))
                 .foregroundStyle(.white)
             Spacer()
             Button {
+                BuckHaptics.tap()
                 path.append(BuckRoute.alerts)
             } label: {
                 ZStack(alignment: .topTrailing) {
@@ -51,11 +56,12 @@ struct HomeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(store.atMaxBalance ? BuckTheme.danger : BuckTheme.purple)
+        .background(BuckTheme.purple)
     }
 
     private var balanceCard: some View {
         Button {
+            BuckHaptics.tap()
             path.append(BuckRoute.checking)
         } label: {
             VStack(alignment: .leading, spacing: 12) {
@@ -67,21 +73,19 @@ struct HomeView: View {
                         .opacity(0.8)
                 }
                 .foregroundStyle(.white)
-                Text(MoneyFormat.whole(store.checkingBalance))
-                    .font(BuckTheme.display(40, weight: .bold))
-                    .foregroundStyle(.white)
-                    .hiddenBalanceEditor()
-                    .accessibilityIdentifier("checking-balance")
-                HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 11, weight: .bold))
-                    Text("Limit \(limitLabel)")
-                        .font(BuckTheme.body(13, weight: .semibold))
-                }
-                .foregroundStyle(BuckTheme.cream)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(Color.white))
+                AnimatedMoney(
+                    value: store.checkingBalance,
+                    font: BuckTheme.display(40, weight: .bold),
+                    color: .white
+                )
+                .hiddenBalanceEditor()
+                .accessibilityIdentifier("checking-balance")
+                Text("Unlimited")
+                    .font(BuckTheme.body(13, weight: .semibold))
+                    .foregroundStyle(BuckTheme.cream)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color.white))
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -96,13 +100,16 @@ struct HomeView: View {
 
     private var savingsCard: some View {
         Button {
+            BuckHaptics.tap()
             path.append(BuckRoute.savings)
         } label: {
             VStack(spacing: 10) {
                 PalmIslandArt()
-                Text(MoneyFormat.whole(store.familySavings))
-                    .font(BuckTheme.display(28, weight: .bold))
-                    .foregroundStyle(BuckTheme.cream)
+                AnimatedMoney(
+                    value: store.familySavings,
+                    font: BuckTheme.display(28, weight: .bold),
+                    color: BuckTheme.cream
+                )
                 Text(goalLabel)
                     .font(BuckTheme.body(14, weight: .semibold))
                     .foregroundStyle(BuckTheme.mute)
@@ -132,6 +139,7 @@ struct HomeView: View {
 
     private func menuRow(_ title: String, route: BuckRoute) -> some View {
         Button {
+            BuckHaptics.tap()
             path.append(route)
         } label: {
             HStack {
@@ -153,17 +161,7 @@ struct HomeView: View {
                     )
             )
         }
-        .buttonStyle(.plain)
-    }
-
-    private var limitLabel: String {
-        if store.checkingLimit >= 1_000_000 {
-            return "$\(Int(store.checkingLimit / 1_000_000))M"
-        }
-        if store.checkingLimit >= 1_000 {
-            return "$\(Int(store.checkingLimit / 1_000))K"
-        }
-        return MoneyFormat.whole(store.checkingLimit)
+        .buttonStyle(PressScaleStyle())
     }
 
     private var goalLabel: String {
@@ -189,7 +187,7 @@ struct MoreView: View {
             VStack(spacing: 12) {
                 ScreenHeader(title: "More", subtitle: "Accounts, contacts, and cash machines")
                 moreRow("Transactions", "View the ledger", .transactions)
-                moreRow("Pending", "Held over the limit", .pending)
+                moreRow("Pending", "Incoming holds", .pending)
                 moreRow("ATM Finder", "Find a cash machine", .atm)
                 moreRow("Perks", "Member discounts", .perks)
                 moreRow("Contacts", "Add, rename, delete", .contacts)

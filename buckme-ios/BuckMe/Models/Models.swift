@@ -342,9 +342,9 @@ enum BuckSeed {
         func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600) }
 
         let transactions: [LedgerEntry] = [
-            LedgerEntry(title: "Randy", subtitle: "Pending transfer", amount: 14_425, date: ago(1), kind: .paymentIn, pending: true),
-            LedgerEntry(title: "Randy", subtitle: "Pending transfer", amount: 9_620, date: ago(2), kind: .paymentIn, pending: true),
-            LedgerEntry(title: "Randy", subtitle: "Pending transfer", amount: 29_315, date: ago(3), kind: .paymentIn, pending: true),
+            LedgerEntry(title: "Randy", subtitle: "Transfer", amount: 14_425, date: ago(1), kind: .paymentIn),
+            LedgerEntry(title: "Randy", subtitle: "Transfer", amount: 9_620, date: ago(2), kind: .paymentIn),
+            LedgerEntry(title: "Randy", subtitle: "Transfer", amount: 29_315, date: ago(3), kind: .paymentIn),
             LedgerEntry(title: "ATM", subtitle: "Cash deposit", amount: 1_794, date: ago(4), kind: .seed),
             LedgerEntry(title: "Unknown", subtitle: "Card purchase", amount: -1_560, date: ago(6), kind: .seed),
             LedgerEntry(title: "Chuck's Tackle & Shot", subtitle: "Bait and gear", amount: -975, date: ago(8), kind: .seed),
@@ -389,7 +389,7 @@ enum BuckSeed {
         return BuckSnapshot(
             holderName: "Dylan",
             checkingBalance: 8_420.50,
-            pendingIncoming: 53_360,
+            pendingIncoming: 0,
             familySavings: 2_400,
             silverUnlocked: false,
             contacts: contacts,

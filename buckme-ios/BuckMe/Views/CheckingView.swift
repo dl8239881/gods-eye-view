@@ -6,21 +6,23 @@ struct CheckingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ScreenHeader(title: "Checking", subtitle: "Limit \(MoneyFormat.string(store.checkingLimit, compact: true))")
+                ScreenHeader(title: "Checking", subtitle: "Unlimited balance")
                 BuckCardSurface(highlighted: true) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(store.holderName.uppercased())
                             .font(BuckTheme.display(14))
                             .foregroundStyle(BuckTheme.pink)
-                        Text(MoneyFormat.string(store.checkingBalance))
-                            .font(BuckTheme.display(46))
-                            .foregroundStyle(BuckTheme.cream)
-                            .hiddenBalanceEditor()
-                        LimitBar(progress: store.limitProgress, pending: store.pendingIncoming > 0)
+                        AnimatedMoney(
+                            value: store.checkingBalance,
+                            font: BuckTheme.display(46, weight: .bold),
+                            color: BuckTheme.cream,
+                            whole: false
+                        )
+                        .hiddenBalanceEditor()
                         HStack {
-                            Text("LIMIT \(MoneyFormat.string(store.checkingLimit, compact: true))")
+                            Text("UNLIMITED")
                             Spacer()
-                            Text(store.pendingIncoming > 0 ? "PENDING \(MoneyFormat.string(store.pendingIncoming))" : "AVAILABLE")
+                            Text("AVAILABLE")
                         }
                         .font(BuckTheme.display(13))
                         .foregroundStyle(BuckTheme.mute)

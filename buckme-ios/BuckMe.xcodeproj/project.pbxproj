@@ -27,6 +27,7 @@
 		D17D902E37FA312CFB78D553 /* PayFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */; };
 		D9CD1DF21F9AAACD3D48191D /* PerksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EEA75D398D4DEF280E6E2E /* PerksView.swift */; };
 		E592B9C2C13C2DBBA87C56EE /* BuckStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83FD13A44A62E41C0B243426 /* BuckStore.swift */; };
+		E5945C9126BF25503A3D7868 /* BuckMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9E5A49DBC01219B3BF77912 /* BuckMotion.swift */; };
 		EE029F690C7F8DEE2EAC4328 /* CheckingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */; };
 /* End PBXBuildFile section */
 
@@ -51,6 +52,7 @@
 		DA165A59DE4ED912A991DB7E /* BuckComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckComponents.swift; sourceTree = "<group>"; };
 		DEE25703A75243768061673A /* SavingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsView.swift; sourceTree = "<group>"; };
 		EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		F9E5A49DBC01219B3BF77912 /* BuckMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckMotion.swift; sourceTree = "<group>"; };
 		FBE9E7D3F5647DF8385EF748 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -120,6 +122,7 @@
 		D2F93DB6ADAB5E6EEE49DE1C /* Motion */ = {
 			isa = PBXGroup;
 			children = (
+				F9E5A49DBC01219B3BF77912 /* BuckMotion.swift */,
 				5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */,
 			);
 			path = Motion;
@@ -237,6 +240,7 @@
 				2878666267769E6031A51990 /* ATMFinderView.swift in Sources */,
 				338C24EDD1226A87D88237DF /* BuckComponents.swift in Sources */,
 				498C84516E3F3F415E122572 /* BuckMeApp.swift in Sources */,
+				E5945C9126BF25503A3D7868 /* BuckMotion.swift in Sources */,
 				B1051B6D462D8CC3137DCC74 /* BuckNotifier.swift in Sources */,
 				E592B9C2C13C2DBBA87C56EE /* BuckStore.swift in Sources */,
 				BB4588870F388A180CFCCCAA /* BuckTheme.swift in Sources */,
@@ -333,7 +337,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BuckMe/Info.plist;
@@ -341,7 +345,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.2;
+				MARKETING_VERSION = 0.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
 				PRODUCT_NAME = BuckMe;
 				SDKROOT = iphoneos;
@@ -359,7 +363,7 @@
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_IDENTITY = "";
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BuckMe/Info.plist;
@@ -367,7 +371,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.2;
+				MARKETING_VERSION = 0.1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
 				PRODUCT_NAME = BuckMe;
 				SDKROOT = iphoneos;

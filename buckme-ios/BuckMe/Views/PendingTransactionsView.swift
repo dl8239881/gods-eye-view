@@ -143,9 +143,14 @@ struct TransactionsView: View {
                                         .stroke(BuckTheme.cardBorder, lineWidth: 1)
                                 )
                         )
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
                 }
                 .padding(16)
+                .animation(BuckMotion.spring, value: store.transactions.map(\.id))
+            }
+            .refreshable {
+                BuckHaptics.tap()
             }
         }
         .background(BuckTheme.lavender)

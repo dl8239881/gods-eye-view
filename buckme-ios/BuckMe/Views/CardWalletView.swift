@@ -68,14 +68,16 @@ struct CardWalletView: View {
                 .rotation3DEffect(.degrees(isFront ? -180 : 0), axis: (x: 0, y: 1, z: 0))
         }
         .frame(height: 220)
-        .rotation3DEffect(.degrees(tilt.roll * 10), axis: (x: 0, y: 1, z: 0))
-        .rotation3DEffect(.degrees(tilt.pitch * 8), axis: (x: 1, y: 0, z: 0))
+        .rotation3DEffect(.degrees(BuckMotion.reduceMotion ? 0 : tilt.roll * 12), axis: (x: 0, y: 1, z: 0))
+        .rotation3DEffect(.degrees(BuckMotion.reduceMotion ? 0 : tilt.pitch * 9), axis: (x: 1, y: 0, z: 0))
+        .animation(BuckMotion.reduceMotion ? nil : .interactiveSpring(response: 0.28, dampingFraction: 0.82), value: tilt.roll)
         .onTapGesture {
             guard kind == .checking, selected == 0 else {
                 selected = index
                 return
             }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.78)) {
+            BuckHaptics.press()
+            withAnimation(BuckMotion.spring) {
                 flipped.toggle()
             }
         }

@@ -134,8 +134,9 @@ struct PaySomeoneView: View {
             }
             BuckPrimaryButton(title: "Confirm") {
                 if store.pay(contact: contact, amount: parsedAmount, note: note) {
-                    withAnimation(.spring()) { success = true }
+                    withAnimation(BuckMotion.spring) { success = true }
                 } else {
+                    BuckHaptics.error()
                     error = "Not enough in Checking for that amount."
                     confirming = false
                 }
@@ -280,7 +281,7 @@ struct RequestPaymentView: View {
                 BuckPrimaryButton(title: "Send Request", enabled: parsedAmount > 0) {
                     if let selected {
                         store.createOutgoingRequest(contact: selected, amount: parsedAmount, note: note)
-                        withAnimation { success = true }
+                        withAnimation(BuckMotion.spring) { success = true }
                     }
                 }
                 BuckGhostButton(title: "Cancel") { reset() }
@@ -365,6 +366,7 @@ struct BuckYourselfView: View {
                 if store.buckYourself(amount: amount) {
                     success = true
                 } else {
+                    BuckHaptics.error()
                     error = "Not enough in Checking."
                 }
             }
@@ -396,6 +398,8 @@ struct BuckYourselfView: View {
                 Text(MoneyFormat.whole(amount))
                     .font(BuckTheme.display(44, weight: .bold))
                     .foregroundStyle(BuckTheme.purple)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
             }
             .buttonStyle(.plain)
             HStack {
@@ -406,9 +410,15 @@ struct BuckYourselfView: View {
                         .foregroundStyle(BuckTheme.mute)
                 }
                 Spacer()
-                Text(amount >= store.checkingBalance && store.checkingBalance > 0 ? "Maximum" : "Adjust")
-                    .font(BuckTheme.body(15, weight: .semibold))
-                    .foregroundStyle(BuckTheme.mute)
+                Button {
+                    BuckHaptics.tap()
+                    amount = store.checkingBalance
+                } label: {
+                    Text("Maximum")
+                        .font(BuckTheme.body(15, weight: .semibold))
+                        .foregroundStyle(BuckTheme.purple)
+                }
+                .buttonStyle(.plain)
                 Spacer()
                 Button {
                     amount = min(store.checkingBalance, amount + 100)

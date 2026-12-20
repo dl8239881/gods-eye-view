@@ -6,7 +6,9 @@ This is an unofficial fan project. It is not affiliated with any game publisher.
 
 ## Features
 
-- Checking balance, pending overflow, and a limit bar (`$15,000`, Silver Checking `$100,000`)
+- Checking balance with no cap, shown as Unlimited
+- Haptics and balance/count animations, including Reduce Motion
+- Local bank alerts with an in-app banner
 - Family Savings with five goals; Buck Yourself is one-way
 - Pay Someone, Request Payment, and an inbox for incoming/outgoing requests
 - Transactions seeded with Vice-flavored merchants
