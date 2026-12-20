@@ -187,7 +187,7 @@ struct HomeView: View {
                 Text("FAQ")
                     .font(BuckTheme.display(16))
                     .foregroundStyle(BuckTheme.pink)
-                Text("Novelty fan app. No real money, no bank, no network. Incoming cash over the checking limit sits in Pending until you spend back under the cap.")
+                Text("Incoming payments that would push Checking over the limit stay Pending until you spend back under the cap. Family Savings deposits are locked in.")
                     .font(BuckTheme.body(13))
                     .foregroundStyle(BuckTheme.mute)
             }
@@ -201,10 +201,10 @@ struct MoreView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                ScreenHeader(title: "More", subtitle: "Card, contacts, and the fake books")
+                ScreenHeader(title: "More", subtitle: "Accounts, contacts, and cash machines")
                 moreRow("Transactions", "View the ledger", .transactions)
-                moreRow("ATM Finder", "Miami stand-in for Vice City", .atm)
-                moreRow("Perks", "Discounts for show", .perks)
+                moreRow("ATM Finder", "Find a cash machine", .atm)
+                moreRow("Perks", "Member discounts", .perks)
                 moreRow("Contacts", "Add, rename, delete", .contacts)
                 moreRow("Settings", "Name, reset, about", .settings)
             }

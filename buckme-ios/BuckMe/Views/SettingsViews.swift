@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ScreenHeader(title: "Settings", subtitle: "Local only. Nothing leaves this phone.")
+                ScreenHeader(title: "Settings", subtitle: "Account holder and contacts")
                 BuckCardSurface {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("ACCOUNT HOLDER")
@@ -40,24 +40,9 @@ struct SettingsView: View {
                     }
                 }
 
-                BuckCardSurface {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("LONG-PRESS THE BALANCE")
-                            .font(BuckTheme.display(14))
-                            .foregroundStyle(BuckTheme.pink)
-                        Text("Secretly edit Checking to any amount for show.")
-                            .font(BuckTheme.body(13))
-                            .foregroundStyle(BuckTheme.mute)
-                    }
-                }
-
                 BuckGhostButton(title: "Reset BuckMe") {
                     confirmReset = true
                 }
-
-                Text("Fan-made novelty app. Not affiliated with any game publisher. No real banking, cards, or payments.")
-                    .font(BuckTheme.body(12))
-                    .foregroundStyle(BuckTheme.mute)
             }
             .padding(18)
         }

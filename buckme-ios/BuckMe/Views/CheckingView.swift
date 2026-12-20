@@ -28,7 +28,7 @@ struct CheckingView: View {
                 }
 
                 NavigationLink(value: BuckRoute.pay) {
-                    checkingAction("Pay Someone", "Send fake cash to a contact")
+                    checkingAction("Pay Someone", "Send money to a contact")
                 }
                 NavigationLink(value: BuckRoute.buckYourself) {
                     checkingAction("Buck Yourself", "Move money into Family Savings")

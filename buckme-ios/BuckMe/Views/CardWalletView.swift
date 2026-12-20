@@ -8,7 +8,7 @@ struct CardWalletView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            ScreenHeader(title: "Wallet", subtitle: "In-app card. Not Apple Wallet.")
+            ScreenHeader(title: "Wallet", subtitle: "Your BuckMe card")
                 .padding(.horizontal, 18)
                 .padding(.top, 12)
 
@@ -40,9 +40,6 @@ struct CardWalletView: View {
                     Text(selected == 0 ? "Checking •••• 1986" : "Family Savings •••• 1986")
                         .font(BuckTheme.body(14))
                         .foregroundStyle(BuckTheme.mute)
-                    Text("FAKE CARD  ·  NO REAL SCHEME  ·  COSMETIC ONLY")
-                        .font(BuckTheme.display(11))
-                        .foregroundStyle(BuckTheme.pink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -125,7 +122,7 @@ struct CardWalletView: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text("FAKE")
+                            Text("EXPIRES")
                                 .font(BuckTheme.display(10))
                                 .foregroundStyle(.white.opacity(0.7))
                             Text("12/86")
@@ -142,7 +139,7 @@ struct CardWalletView: View {
                         .frame(height: 42)
                         .padding(.top, 18)
                     HStack {
-                        Text("NOT A REAL CARD")
+                        Text("AUTHORIZED SIGNATURE")
                             .font(BuckTheme.display(14))
                             .foregroundStyle(.white)
                         Spacer()
@@ -154,7 +151,7 @@ struct CardWalletView: View {
                             .foregroundStyle(.black)
                     }
                     .padding(.horizontal, 18)
-                    Text("Cosmetic BuckMe fan card for sideload demos. No payments, no issuer, no network.")
+                    Text("BuckMe  ·  Vice City  ·  Leonida")
                         .font(BuckTheme.body(12))
                         .foregroundStyle(.white.opacity(0.85))
                         .padding(.horizontal, 18)

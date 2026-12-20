@@ -6,7 +6,7 @@ struct PerksView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                ScreenHeader(title: "Perks", subtitle: "Discounts for the loyal. All pretend.")
+                ScreenHeader(title: "Perks", subtitle: "Discounts for loyal BuckMe members")
                 ForEach(store.perks()) { perk in
                     BuckCardSurface(highlighted: perk.unlocked) {
                         HStack(alignment: .top, spacing: 12) {
@@ -31,7 +31,7 @@ struct PerksView: View {
                 }
 
                 if store.checkingLimit < 100_000 {
-                    BuckGhostButton(title: "Preview Silver Checking") {
+                    BuckGhostButton(title: "Upgrade to Silver Checking") {
                         store.unlockSilverForShow()
                     }
                 }

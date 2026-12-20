@@ -239,7 +239,7 @@ struct HiddenBalanceEditor: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("For show only. This is fake money.")
+                Text("Enter a new Checking balance.")
             }
     }
 }

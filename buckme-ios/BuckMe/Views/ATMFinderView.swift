@@ -10,7 +10,7 @@ struct ATMFinderView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "ATM Finder", subtitle: "Miami stands in for Vice City")
+            ScreenHeader(title: "ATM Finder", subtitle: "Find the nearest cash machine")
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
 
