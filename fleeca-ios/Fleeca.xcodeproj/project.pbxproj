@@ -1,0 +1,454 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		025837631D7950E36BCDCA84 /* FeesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33336D0DBE937D82F2349E12 /* FeesView.swift */; };
+		090AECDC87355749FF68D893 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7EDCD07EC2666B65D09B122 /* OnboardingView.swift */; };
+		0B4F105F849CB40429C07BCE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCF614709BAF1E13CF17148 /* Models.swift */; };
+		0C3D97225C2322E5ADA3D15C /* FleecaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AACBC3A254EB1251D65A24C /* FleecaTheme.swift */; };
+		104AB824C37FB9F93AA90582 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */; };
+		205C3DC893B7AAB2F63DF932 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432F13E36F88555E9FF4D075 /* Components.swift */; };
+		3B2814A9B04965D7010462F3 /* FleecaHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */; };
+		40C1C7213B77D76AB40F1484 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E905DFA1D1ED32F10C574C9 /* RootView.swift */; };
+		583DD9C9E6D2896A5C620F74 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7EC8B2FA2C0D0BBAC0B7B4A /* TiltMonitor.swift */; };
+		65C1EDCC46E0152E9EFDECD9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3A56C895099BA2EDC60415 /* HomeView.swift */; };
+		67A8B3559EBD7AAF2AF2DA34 /* BranchesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E24423E28E164D3218EF795 /* BranchesView.swift */; };
+		6B56583412FC2F8638B52003 /* FeeNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC375266AF25D5C80B4A171 /* FeeNotifier.swift */; };
+		7E69D96B044D474D6E2289A7 /* NotificationsSettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D93B9551656C85231435B9 /* NotificationsSettingsViews.swift */; };
+		7F5A71AE95862566D2EBEA65 /* FleecaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E46A38D98CD424897A4973 /* FleecaApp.swift */; };
+		B99A01EBD2DE075984F2894D /* ServicesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1540C4E3F4D01BD5F67CBEB /* ServicesViews.swift */; };
+		C6771A0D642591B2A78E8084 /* PayFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB92D909A166E8AF78CCB1D /* PayFlowViews.swift */; };
+		D10FB61C9CBC4B00C0C45555 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D12F86790D6EA9FBB12A98DF /* Assets.xcassets */; };
+		D8A91C653F96F38D18D433AA /* FleecaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9616D76965B249986865A75F /* FleecaStore.swift */; };
+		E78EBF1CAEB682B04962D955 /* CardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B85382B8234166E6A2BFF7F /* CardsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0B85382B8234166E6A2BFF7F /* CardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsView.swift; sourceTree = "<group>"; };
+		1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		33336D0DBE937D82F2349E12 /* FeesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeesView.swift; sourceTree = "<group>"; };
+		3AACBC3A254EB1251D65A24C /* FleecaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaTheme.swift; sourceTree = "<group>"; };
+		3FB92D909A166E8AF78CCB1D /* PayFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayFlowViews.swift; sourceTree = "<group>"; };
+		41D93B9551656C85231435B9 /* NotificationsSettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsSettingsViews.swift; sourceTree = "<group>"; };
+		432F13E36F88555E9FF4D075 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaHaptics.swift; sourceTree = "<group>"; };
+		4E24423E28E164D3218EF795 /* BranchesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BranchesView.swift; sourceTree = "<group>"; };
+		5DCF614709BAF1E13CF17148 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		6E905DFA1D1ED32F10C574C9 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		9616D76965B249986865A75F /* FleecaStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaStore.swift; sourceTree = "<group>"; };
+		A24AE427934089F3362F6573 /* Fleeca.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fleeca.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7EDCD07EC2666B65D09B122 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		BF3A56C895099BA2EDC60415 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C7EC8B2FA2C0D0BBAC0B7B4A /* TiltMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMonitor.swift; sourceTree = "<group>"; };
+		D12F86790D6EA9FBB12A98DF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1540C4E3F4D01BD5F67CBEB /* ServicesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesViews.swift; sourceTree = "<group>"; };
+		D2E46A38D98CD424897A4973 /* FleecaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleecaApp.swift; sourceTree = "<group>"; };
+		DEC375266AF25D5C80B4A171 /* FeeNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeeNotifier.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		05E44E5986031C6317B0CCC2 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				3AACBC3A254EB1251D65A24C /* FleecaTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		1D8FDBFD1EFF85589B116455 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D2E46A38D98CD424897A4973 /* FleecaApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		357D2444BDF7881379EC46FA = {
+			isa = PBXGroup;
+			children = (
+				DB44A184D7D90328A7C569C6 /* Fleeca */,
+				61FA09F19361EF78610488F6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5CC89AE7DBA3E5C4F99715CB /* Haptics */ = {
+			isa = PBXGroup;
+			children = (
+				4BCB1B109837883F8712F4B3 /* FleecaHaptics.swift */,
+			);
+			path = Haptics;
+			sourceTree = "<group>";
+		};
+		61FA09F19361EF78610488F6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A24AE427934089F3362F6573 /* Fleeca.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8EA71C97C175E65304C368EF /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				9616D76965B249986865A75F /* FleecaStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		AA64F8F3C04B4AD266963669 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				5DCF614709BAF1E13CF17148 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C721341354BA1FDCA7637EDD /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				C7EC8B2FA2C0D0BBAC0B7B4A /* TiltMonitor.swift */,
+			);
+			path = Motion;
+			sourceTree = "<group>";
+		};
+		D79E8F6AA2DEB24F39DEEE59 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				DEC375266AF25D5C80B4A171 /* FeeNotifier.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		DB44A184D7D90328A7C569C6 /* Fleeca */ = {
+			isa = PBXGroup;
+			children = (
+				D12F86790D6EA9FBB12A98DF /* Assets.xcassets */,
+				1D8FDBFD1EFF85589B116455 /* App */,
+				5CC89AE7DBA3E5C4F99715CB /* Haptics */,
+				AA64F8F3C04B4AD266963669 /* Models */,
+				C721341354BA1FDCA7637EDD /* Motion */,
+				D79E8F6AA2DEB24F39DEEE59 /* Notifications */,
+				8EA71C97C175E65304C368EF /* Store */,
+				05E44E5986031C6317B0CCC2 /* Theme */,
+				F80B4421CD798E4233AF9CFD /* Views */,
+			);
+			path = Fleeca;
+			sourceTree = "<group>";
+		};
+		F80B4421CD798E4233AF9CFD /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4E24423E28E164D3218EF795 /* BranchesView.swift */,
+				0B85382B8234166E6A2BFF7F /* CardsView.swift */,
+				432F13E36F88555E9FF4D075 /* Components.swift */,
+				33336D0DBE937D82F2349E12 /* FeesView.swift */,
+				BF3A56C895099BA2EDC60415 /* HomeView.swift */,
+				41D93B9551656C85231435B9 /* NotificationsSettingsViews.swift */,
+				B7EDCD07EC2666B65D09B122 /* OnboardingView.swift */,
+				3FB92D909A166E8AF78CCB1D /* PayFlowViews.swift */,
+				6E905DFA1D1ED32F10C574C9 /* RootView.swift */,
+				D1540C4E3F4D01BD5F67CBEB /* ServicesViews.swift */,
+				1FF6014DD7BE55CAF4FC0FFB /* SplashView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D14EF4352C3C1C9BB1AFCE9C /* Fleeca */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FEB3B7C617208EE3D1F82E14 /* Build configuration list for PBXNativeTarget "Fleeca" */;
+			buildPhases = (
+				E55988EC4F2B05D668990E5D /* Sources */,
+				7CF5DEE538E64C62EA0E2016 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Fleeca;
+			packageProductDependencies = (
+			);
+			productName = Fleeca;
+			productReference = A24AE427934089F3362F6573 /* Fleeca.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4B29B31DE2D00A7F9FC40527 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D14EF4352C3C1C9BB1AFCE9C = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = D78A26A2E58797127EAB967B /* Build configuration list for PBXProject "Fleeca" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 357D2444BDF7881379EC46FA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 61FA09F19361EF78610488F6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D14EF4352C3C1C9BB1AFCE9C /* Fleeca */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7CF5DEE538E64C62EA0E2016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D10FB61C9CBC4B00C0C45555 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E55988EC4F2B05D668990E5D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67A8B3559EBD7AAF2AF2DA34 /* BranchesView.swift in Sources */,
+				E78EBF1CAEB682B04962D955 /* CardsView.swift in Sources */,
+				205C3DC893B7AAB2F63DF932 /* Components.swift in Sources */,
+				6B56583412FC2F8638B52003 /* FeeNotifier.swift in Sources */,
+				025837631D7950E36BCDCA84 /* FeesView.swift in Sources */,
+				7F5A71AE95862566D2EBEA65 /* FleecaApp.swift in Sources */,
+				3B2814A9B04965D7010462F3 /* FleecaHaptics.swift in Sources */,
+				D8A91C653F96F38D18D433AA /* FleecaStore.swift in Sources */,
+				0C3D97225C2322E5ADA3D15C /* FleecaTheme.swift in Sources */,
+				65C1EDCC46E0152E9EFDECD9 /* HomeView.swift in Sources */,
+				0B4F105F849CB40429C07BCE /* Models.swift in Sources */,
+				7E69D96B044D474D6E2289A7 /* NotificationsSettingsViews.swift in Sources */,
+				090AECDC87355749FF68D893 /* OnboardingView.swift in Sources */,
+				C6771A0D642591B2A78E8084 /* PayFlowViews.swift in Sources */,
+				40C1C7213B77D76AB40F1484 /* RootView.swift in Sources */,
+				B99A01EBD2DE075984F2894D /* ServicesViews.swift in Sources */,
+				104AB824C37FB9F93AA90582 /* SplashView.swift in Sources */,
+				583DD9C9E6D2896A5C620F74 /* TiltMonitor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		494F7520CBE112A28D91AC78 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fleeca/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.fleeca;
+				PRODUCT_NAME = Fleeca;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6DB4D66DFC5B57D4964FBA43 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Fleeca/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.fleeca;
+				PRODUCT_NAME = Fleeca;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8E4D140ED0651D6E8F1DEDC5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F0B3E85DCA912CDCD94CC37A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D78A26A2E58797127EAB967B /* Build configuration list for PBXProject "Fleeca" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0B3E85DCA912CDCD94CC37A /* Debug */,
+				8E4D140ED0651D6E8F1DEDC5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FEB3B7C617208EE3D1F82E14 /* Build configuration list for PBXNativeTarget "Fleeca" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DB4D66DFC5B57D4964FBA43 /* Debug */,
+				494F7520CBE112A28D91AC78 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4B29B31DE2D00A7F9FC40527 /* Project object */;
+}
