@@ -1,0 +1,438 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		090DD3FBAE397744051EC01B /* TransactionsInboxViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */; };
+		0C8A0EFEB5FFA3D45790F3D2 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */; };
+		2878666267769E6031A51990 /* ATMFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FAC169B76791DDC10140209 /* ATMFinderView.swift */; };
+		2AF7EEFB0825E811B484C73C /* CardWalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F95025A132EFB2EC7F9B2C /* CardWalletView.swift */; };
+		2F67D6840DD72DE5DE81BAAB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A946E564A776715A5648438A /* Models.swift */; };
+		338C24EDD1226A87D88237DF /* BuckComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA165A59DE4ED912A991DB7E /* BuckComponents.swift */; };
+		3576CF694FBBB2CB4D961AA2 /* SavingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEE25703A75243768061673A /* SavingsView.swift */; };
+		4697DF47E4FDF01AC5573B2F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */; };
+		498C84516E3F3F415E122572 /* BuckMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4366C1786245E72FF21A120 /* BuckMeApp.swift */; };
+		911B8D346AB92E71FC5F5B0B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24D47F9EE7E7C5E899CF5432 /* Assets.xcassets */; };
+		953A36A40AD64F1DD02E1754 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE9E7D3F5647DF8385EF748 /* RootView.swift */; };
+		9618FC860521C847ACACBBD4 /* SettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BEE1E80B13595167CB7D84D /* SettingsViews.swift */; };
+		BB4588870F388A180CFCCCAA /* BuckTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BD9DDA3B42E72CF72B0BBA /* BuckTheme.swift */; };
+		D17D902E37FA312CFB78D553 /* PayFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */; };
+		D9CD1DF21F9AAACD3D48191D /* PerksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EEA75D398D4DEF280E6E2E /* PerksView.swift */; };
+		E592B9C2C13C2DBBA87C56EE /* BuckStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83FD13A44A62E41C0B243426 /* BuckStore.swift */; };
+		EE029F690C7F8DEE2EAC4328 /* CheckingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsInboxViews.swift; sourceTree = "<group>"; };
+		04BD9DDA3B42E72CF72B0BBA /* BuckTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckTheme.swift; sourceTree = "<group>"; };
+		24D47F9EE7E7C5E899CF5432 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMonitor.swift; sourceTree = "<group>"; };
+		59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayFlowViews.swift; sourceTree = "<group>"; };
+		5D840C867D6558E7FB7DAF06 /* BuckMe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BuckMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FAC169B76791DDC10140209 /* ATMFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ATMFinderView.swift; sourceTree = "<group>"; };
+		7BEE1E80B13595167CB7D84D /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
+		83FD13A44A62E41C0B243426 /* BuckStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckStore.swift; sourceTree = "<group>"; };
+		A946E564A776715A5648438A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		C2EEA75D398D4DEF280E6E2E /* PerksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerksView.swift; sourceTree = "<group>"; };
+		C4366C1786245E72FF21A120 /* BuckMeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckMeApp.swift; sourceTree = "<group>"; };
+		D9F95025A132EFB2EC7F9B2C /* CardWalletView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardWalletView.swift; sourceTree = "<group>"; };
+		DA165A59DE4ED912A991DB7E /* BuckComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuckComponents.swift; sourceTree = "<group>"; };
+		DEE25703A75243768061673A /* SavingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsView.swift; sourceTree = "<group>"; };
+		EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		FBE9E7D3F5647DF8385EF748 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckingView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3C9BE15581CD9F95077EA32D /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				83FD13A44A62E41C0B243426 /* BuckStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		44B2FBBEDFC13A00215FA8A6 = {
+			isa = PBXGroup;
+			children = (
+				EAAE9E4ED086EA44A9F497BA /* BuckMe */,
+				F19D0CB95A2263288281E5CD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5E5D230F5A5ED081B15B3E8D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6FAC169B76791DDC10140209 /* ATMFinderView.swift */,
+				D9F95025A132EFB2EC7F9B2C /* CardWalletView.swift */,
+				FCDFB9E25E397D4DF91F5B69 /* CheckingView.swift */,
+				EEB59E5654FA18FA17B6AAA4 /* HomeView.swift */,
+				59517E59CE9A8BFAB6738AE0 /* PayFlowViews.swift */,
+				C2EEA75D398D4DEF280E6E2E /* PerksView.swift */,
+				FBE9E7D3F5647DF8385EF748 /* RootView.swift */,
+				DEE25703A75243768061673A /* SavingsView.swift */,
+				7BEE1E80B13595167CB7D84D /* SettingsViews.swift */,
+				0066F47FC7C0AB2E2C1B154B /* TransactionsInboxViews.swift */,
+				AF6FE2F08CD927B7E91A80A1 /* Components */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AF6FE2F08CD927B7E91A80A1 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				DA165A59DE4ED912A991DB7E /* BuckComponents.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		BC560D397D17FE01FFDB4BF1 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				04BD9DDA3B42E72CF72B0BBA /* BuckTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		D2F93DB6ADAB5E6EEE49DE1C /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				5258696EDCC5C91F550B6FA3 /* TiltMonitor.swift */,
+			);
+			path = Motion;
+			sourceTree = "<group>";
+		};
+		DBD177221FBD39C945239495 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C4366C1786245E72FF21A120 /* BuckMeApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EA3F507E6E92797477E64EA0 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A946E564A776715A5648438A /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		EAAE9E4ED086EA44A9F497BA /* BuckMe */ = {
+			isa = PBXGroup;
+			children = (
+				24D47F9EE7E7C5E899CF5432 /* Assets.xcassets */,
+				DBD177221FBD39C945239495 /* App */,
+				EA3F507E6E92797477E64EA0 /* Models */,
+				D2F93DB6ADAB5E6EEE49DE1C /* Motion */,
+				3C9BE15581CD9F95077EA32D /* Store */,
+				BC560D397D17FE01FFDB4BF1 /* Theme */,
+				5E5D230F5A5ED081B15B3E8D /* Views */,
+			);
+			path = BuckMe;
+			sourceTree = "<group>";
+		};
+		F19D0CB95A2263288281E5CD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5D840C867D6558E7FB7DAF06 /* BuckMe.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		61DD5DC641E6F0246E150C02 /* BuckMe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E3DB30ACB503ED23F024D5A9 /* Build configuration list for PBXNativeTarget "BuckMe" */;
+			buildPhases = (
+				1E1EDC6700E23C0B29FDB437 /* Sources */,
+				B7BB5EED10EE26DD4191A4F8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BuckMe;
+			packageProductDependencies = (
+			);
+			productName = BuckMe;
+			productReference = 5D840C867D6558E7FB7DAF06 /* BuckMe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F105BA934DBF5B70DE2C885F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					61DD5DC641E6F0246E150C02 = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 9D80269D5CFF3F0C2A730C97 /* Build configuration list for PBXProject "BuckMe" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 44B2FBBEDFC13A00215FA8A6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F19D0CB95A2263288281E5CD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				61DD5DC641E6F0246E150C02 /* BuckMe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B7BB5EED10EE26DD4191A4F8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				911B8D346AB92E71FC5F5B0B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E1EDC6700E23C0B29FDB437 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2878666267769E6031A51990 /* ATMFinderView.swift in Sources */,
+				338C24EDD1226A87D88237DF /* BuckComponents.swift in Sources */,
+				498C84516E3F3F415E122572 /* BuckMeApp.swift in Sources */,
+				E592B9C2C13C2DBBA87C56EE /* BuckStore.swift in Sources */,
+				BB4588870F388A180CFCCCAA /* BuckTheme.swift in Sources */,
+				2AF7EEFB0825E811B484C73C /* CardWalletView.swift in Sources */,
+				EE029F690C7F8DEE2EAC4328 /* CheckingView.swift in Sources */,
+				4697DF47E4FDF01AC5573B2F /* HomeView.swift in Sources */,
+				2F67D6840DD72DE5DE81BAAB /* Models.swift in Sources */,
+				D17D902E37FA312CFB78D553 /* PayFlowViews.swift in Sources */,
+				D9CD1DF21F9AAACD3D48191D /* PerksView.swift in Sources */,
+				953A36A40AD64F1DD02E1754 /* RootView.swift in Sources */,
+				3576CF694FBBB2CB4D961AA2 /* SavingsView.swift in Sources */,
+				9618FC860521C847ACACBBD4 /* SettingsViews.swift in Sources */,
+				0C8A0EFEB5FFA3D45790F3D2 /* TiltMonitor.swift in Sources */,
+				090DD3FBAE397744051EC01B /* TransactionsInboxViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6F1D1E000F2A7FC1C70BB8B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BCF202A97821463FB5DE6C66 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BuckMe/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
+				PRODUCT_NAME = BuckMe;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		ED5E6DCE32A85EA46DCB4313 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BuckMe/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.buckme;
+				PRODUCT_NAME = BuckMe;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F7F40709F30BA0A6BF4A330A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9D80269D5CFF3F0C2A730C97 /* Build configuration list for PBXProject "BuckMe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F1D1E000F2A7FC1C70BB8B4 /* Debug */,
+				F7F40709F30BA0A6BF4A330A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E3DB30ACB503ED23F024D5A9 /* Build configuration list for PBXNativeTarget "BuckMe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BCF202A97821463FB5DE6C66 /* Debug */,
+				ED5E6DCE32A85EA46DCB4313 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F105BA934DBF5B70DE2C885F /* Project object */;
+}
