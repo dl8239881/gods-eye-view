@@ -20,6 +20,11 @@ xcodebuild \
   build
 
 APP="$DERIVED/Build/Products/Release-iphoneos/SouthernCross.app"
+WIDGET="$APP/PlugIns/SouthernCrossWidgets.appex"
+if [[ ! -d "$WIDGET" ]]; then
+  printf 'Widget extension missing from %s\n' "$APP" >&2
+  exit 1
+fi
 WORK="$(mktemp -d "${TMPDIR%/}/southerncross-ipa.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/Payload" "$(dirname "$OUTPUT")"

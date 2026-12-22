@@ -13,6 +13,7 @@ struct SouthernCrossApp: App {
     init() {
         SCBNotifier.shared.configure()
         MarketStore.shared.attach(bank: BankStore.shared)
+        MarketRefreshScheduler.register()
     }
 
     var body: some Scene {
@@ -25,12 +26,18 @@ struct SouthernCrossApp: App {
                 .onAppear {
                     store.refreshNotificationStatus()
                     store.handleBecameActive()
+                    market.startAlertTimer()
+                    WidgetBridge.publish(bank: store, market: market)
                 }
         }
         .onChange(of: scenePhase) { phase in
             lock.handleScenePhase(phase)
             if phase == .active {
                 store.handleBecameActive()
+                market.startAlertTimer()
+            } else if phase == .background {
+                store.handleEnteredBackground()
+                market.stopAlertTimer()
             }
         }
     }

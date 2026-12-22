@@ -60,6 +60,10 @@ launch_shot pay -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen pay
 launch_shot card -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen card
 launch_shot contacts -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen contacts
 launch_shot wallet -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen wallet
+launch_shot goals -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen goals
+launch_shot alerts -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen alerts
+launch_shot widgets -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen widgets
+launch_shot request -SCBSetupPIN 2580 -SCBUnlock -SCBSkipOnboarding -SCBScreen request
 
 # Face ID enroll + lock screen, best effort on hosted simulators.
 xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 || true

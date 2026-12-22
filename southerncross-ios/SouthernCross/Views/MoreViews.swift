@@ -11,6 +11,10 @@ struct MoreView: View {
                 Text("More")
                     .font(.system(size: 28, weight: .semibold, design: .serif))
                     .foregroundColor(SCBTheme.ink)
+                moreRow("Savings goals", "target") { store.presentedSheet = .goals }
+                moreRow("Round-up history", "arrow.up.circle") { store.presentedSheet = .roundUps }
+                moreRow("Widgets", "square.grid.2x2") { store.presentedSheet = .widgets }
+                moreRow("Price alerts", "bell.badge") { store.presentedSheet = .alerts }
                 moreRow("Spending insights", "chart.pie.fill") { store.presentedSheet = .insights }
                 moreRow("Branches & ATMs", "mappin.and.ellipse") { store.presentedSheet = .branches }
                 moreRow("Contacts & PayID", "person.crop.circle") { store.presentedSheet = .contacts }

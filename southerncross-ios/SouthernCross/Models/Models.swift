@@ -58,6 +58,76 @@ struct SavingsGoal: Identifiable, Codable, Hashable {
     var target: Double
     var saved: Double
     var symbol: String
+    var emoji: String
+    var targetDate: Date?
+    var roundUpEnabled: Bool
+    var roundUpIncrement: Double
+    var celebrated: Bool
+
+    var progress: Double {
+        guard target > 0 else { return 0 }
+        return min(1, max(0, saved / target))
+    }
+
+    var isReached: Bool { saved + 0.0001 >= target && target > 0 }
+
+    init(
+        id: String,
+        name: String,
+        target: Double,
+        saved: Double,
+        symbol: String,
+        emoji: String = "",
+        targetDate: Date? = nil,
+        roundUpEnabled: Bool = false,
+        roundUpIncrement: Double = 1,
+        celebrated: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.target = target
+        self.saved = saved
+        self.symbol = symbol
+        self.emoji = emoji
+        self.targetDate = targetDate
+        self.roundUpEnabled = roundUpEnabled
+        self.roundUpIncrement = roundUpIncrement
+        self.celebrated = celebrated
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        target = try c.decode(Double.self, forKey: .target)
+        saved = try c.decode(Double.self, forKey: .saved)
+        symbol = try c.decode(String.self, forKey: .symbol)
+        emoji = try c.decodeIfPresent(String.self, forKey: .emoji) ?? ""
+        targetDate = try c.decodeIfPresent(Date.self, forKey: .targetDate)
+        roundUpEnabled = try c.decodeIfPresent(Bool.self, forKey: .roundUpEnabled) ?? false
+        roundUpIncrement = try c.decodeIfPresent(Double.self, forKey: .roundUpIncrement) ?? 1
+        celebrated = try c.decodeIfPresent(Bool.self, forKey: .celebrated) ?? false
+    }
+}
+
+enum RoundUpIncrement: Double, CaseIterable, Identifiable, Codable {
+    case one = 1
+    case two = 2
+    case five = 5
+    case ten = 10
+    var id: Double { rawValue }
+    var title: String { "$\(Int(rawValue))" }
+}
+
+struct RoundUpRecord: Identifiable, Codable, Hashable {
+    var id: String
+    var goalId: String
+    var goalName: String
+    var merchant: String
+    var purchaseAmount: Double
+    var roundUpAmount: Double
+    var increment: Double
+    var date: Date
 }
 
 enum TxCategory: String, Codable, CaseIterable {
@@ -133,6 +203,47 @@ struct InboxItem: Identifiable, Codable, Hashable {
     var note: String
     var date: Date
     var unread: Bool
+    var acceptAt: Date?
+    var settled: Bool
+
+    init(
+        id: String,
+        kind: InboxKind,
+        name: String,
+        amount: Double,
+        note: String,
+        date: Date,
+        unread: Bool,
+        acceptAt: Date? = nil,
+        settled: Bool = false
+    ) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.amount = amount
+        self.note = note
+        self.date = date
+        self.unread = unread
+        self.acceptAt = acceptAt
+        self.settled = settled
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(InboxKind.self, forKey: .kind)
+        name = try c.decode(String.self, forKey: .name)
+        amount = try c.decode(Double.self, forKey: .amount)
+        note = try c.decode(String.self, forKey: .note)
+        date = try c.decode(Date.self, forKey: .date)
+        unread = try c.decode(Bool.self, forKey: .unread)
+        acceptAt = try c.decodeIfPresent(Date.self, forKey: .acceptAt)
+        settled = try c.decodeIfPresent(Bool.self, forKey: .settled) ?? false
+    }
+
+    var isPendingOutgoing: Bool {
+        kind == .outgoingRequest && !settled
+    }
 }
 
 struct ScheduledPayment: Identifiable, Codable, Hashable {
@@ -312,6 +423,103 @@ struct PersistedState: Codable {
     var autoLock: AutoLockTimeout
     var passTypeID: String
     var teamID: String
+    var roundUps: [RoundUpRecord]
+    var roundUpGoalId: String?
+
+    init(
+        holderName: String,
+        accounts: [Account],
+        goals: [SavingsGoal],
+        transactions: [LedgerEntry],
+        payees: [Payee],
+        inbox: [InboxItem],
+        scheduled: [ScheduledPayment],
+        notices: [BankNotice],
+        cardFrozen: Bool,
+        contactless: Bool,
+        onlinePayments: Bool,
+        atmWithdrawals: Bool,
+        international: Bool,
+        cardLast4: String,
+        cardExpiry: String,
+        hasCompletedOnboarding: Bool,
+        incomingPace: IncomingPace,
+        incomingEnabled: Bool,
+        holdings: [Holding],
+        orders: [TradeOrder],
+        watchlist: [String],
+        alerts: [PriceAlert],
+        pinLength: Int,
+        faceIDEnabled: Bool,
+        autoLock: AutoLockTimeout,
+        passTypeID: String,
+        teamID: String,
+        roundUps: [RoundUpRecord] = [],
+        roundUpGoalId: String? = nil
+    ) {
+        self.holderName = holderName
+        self.accounts = accounts
+        self.goals = goals
+        self.transactions = transactions
+        self.payees = payees
+        self.inbox = inbox
+        self.scheduled = scheduled
+        self.notices = notices
+        self.cardFrozen = cardFrozen
+        self.contactless = contactless
+        self.onlinePayments = onlinePayments
+        self.atmWithdrawals = atmWithdrawals
+        self.international = international
+        self.cardLast4 = cardLast4
+        self.cardExpiry = cardExpiry
+        self.hasCompletedOnboarding = hasCompletedOnboarding
+        self.incomingPace = incomingPace
+        self.incomingEnabled = incomingEnabled
+        self.holdings = holdings
+        self.orders = orders
+        self.watchlist = watchlist
+        self.alerts = alerts
+        self.pinLength = pinLength
+        self.faceIDEnabled = faceIDEnabled
+        self.autoLock = autoLock
+        self.passTypeID = passTypeID
+        self.teamID = teamID
+        self.roundUps = roundUps
+        self.roundUpGoalId = roundUpGoalId
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        holderName = try c.decode(String.self, forKey: .holderName)
+        accounts = try c.decode([Account].self, forKey: .accounts)
+        goals = try c.decode([SavingsGoal].self, forKey: .goals)
+        transactions = try c.decode([LedgerEntry].self, forKey: .transactions)
+        payees = try c.decode([Payee].self, forKey: .payees)
+        inbox = try c.decode([InboxItem].self, forKey: .inbox)
+        scheduled = try c.decode([ScheduledPayment].self, forKey: .scheduled)
+        notices = try c.decode([BankNotice].self, forKey: .notices)
+        cardFrozen = try c.decode(Bool.self, forKey: .cardFrozen)
+        contactless = try c.decode(Bool.self, forKey: .contactless)
+        onlinePayments = try c.decode(Bool.self, forKey: .onlinePayments)
+        atmWithdrawals = try c.decode(Bool.self, forKey: .atmWithdrawals)
+        international = try c.decode(Bool.self, forKey: .international)
+        cardLast4 = try c.decode(String.self, forKey: .cardLast4)
+        cardExpiry = try c.decode(String.self, forKey: .cardExpiry)
+        hasCompletedOnboarding = try c.decode(Bool.self, forKey: .hasCompletedOnboarding)
+        incomingPace = try c.decode(IncomingPace.self, forKey: .incomingPace)
+        incomingEnabled = try c.decode(Bool.self, forKey: .incomingEnabled)
+        holdings = try c.decode([Holding].self, forKey: .holdings)
+        orders = try c.decode([TradeOrder].self, forKey: .orders)
+        watchlist = try c.decode([String].self, forKey: .watchlist)
+        alerts = try c.decode([PriceAlert].self, forKey: .alerts)
+        pinLength = try c.decode(Int.self, forKey: .pinLength)
+        faceIDEnabled = try c.decode(Bool.self, forKey: .faceIDEnabled)
+        autoLock = try c.decode(AutoLockTimeout.self, forKey: .autoLock)
+        passTypeID = try c.decode(String.self, forKey: .passTypeID)
+        teamID = try c.decode(String.self, forKey: .teamID)
+        roundUps = try c.decodeIfPresent([RoundUpRecord].self, forKey: .roundUps) ?? []
+        roundUpGoalId = try c.decodeIfPresent(String.self, forKey: .roundUpGoalId)
+    }
 }
 
 enum SeedData {
@@ -363,9 +571,9 @@ enum SeedData {
             holderName: "Dylan Lang",
             accounts: [everyday, savings, credit],
             goals: [
-                SavingsGoal(id: "g1", name: "Coral Coast trip", target: 4000, saved: 2650, symbol: "airplane"),
-                SavingsGoal(id: "g2", name: "Emergency fund", target: 10000, saved: 8200, symbol: "shield.fill"),
-                SavingsGoal(id: "g3", name: "New ute", target: 18000, saved: 5400, symbol: "car.fill")
+                SavingsGoal(id: "g1", name: "Coral Coast trip", target: 4000, saved: 2650, symbol: "airplane", emoji: "🏝️", targetDate: Calendar.current.date(byAdding: .month, value: 4, to: now), roundUpEnabled: true, roundUpIncrement: 1),
+                SavingsGoal(id: "g2", name: "Emergency fund", target: 10000, saved: 8200, symbol: "shield.fill", emoji: "🛡️"),
+                SavingsGoal(id: "g3", name: "New ute", target: 18000, saved: 5400, symbol: "car.fill", emoji: "🚙")
             ],
             transactions: txs,
             payees: payees,
@@ -396,7 +604,9 @@ enum SeedData {
             faceIDEnabled: false,
             autoLock: .immediately,
             passTypeID: "pass.com.dylanlang.southerncross",
-            teamID: ""
+            teamID: "",
+            roundUps: [],
+            roundUpGoalId: "g1"
         )
     }
 }

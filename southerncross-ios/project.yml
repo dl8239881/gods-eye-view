@@ -22,6 +22,10 @@ targets:
           - Info.plist
           - SouthernCross.entitlements
           - SouthernCross-CarPlay.entitlements
+      - path: Shared
+    dependencies:
+      - target: SouthernCrossWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dylanlang.southerncross
@@ -37,15 +41,43 @@ targets:
         CODE_SIGN_IDENTITY: ""
         DEVELOPMENT_TEAM: ""
         CODE_SIGN_ENTITLEMENTS: SouthernCross/SouthernCross.entitlements
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "2"
         SWIFT_STRICT_CONCURRENCY: minimal
-        OTHER_LDFLAGS: "$(inherited) -weak_framework CarPlay -framework PassKit -framework Contacts -framework ContactsUI -framework LocalAuthentication -framework Security"
+        OTHER_LDFLAGS: "$(inherited) -weak_framework CarPlay -framework PassKit -framework Contacts -framework ContactsUI -framework LocalAuthentication -framework Security -framework WidgetKit -framework BackgroundTasks"
+  SouthernCrossWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SouthernCrossWidgets
+        excludes:
+          - Info.plist
+          - SouthernCrossWidgets.entitlements
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dylanlang.southerncross.widgets
+        PRODUCT_NAME: SouthernCrossWidgets
+        INFOPLIST_FILE: SouthernCrossWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: SouthernCrossWidgets/SouthernCrossWidgets.entitlements
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "2"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
 schemes:
   SouthernCross:
     build:
       targets:
         SouthernCross: all
+        SouthernCrossWidgets: all
     run:
       config: Debug
     archive:

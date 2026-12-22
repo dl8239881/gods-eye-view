@@ -17,6 +17,7 @@ final class MarketStore: ObservableObject {
     @Published var chartRange: ChartRange = .d1
 
     private var pollTask: Task<Void, Never>?
+    private var alertTask: Task<Void, Never>?
     private let cacheKey = "southerncross.market.cache.v1"
     private weak var bank: BankStore?
 
@@ -26,6 +27,32 @@ final class MarketStore: ObservableObject {
 
     func attach(bank: BankStore) {
         self.bank = bank
+        bank.market = self
+    }
+
+    func refreshAlerts() async {
+        guard let bank else { return }
+        var symbols = Set(bank.watchlist)
+        bank.alerts.filter { !$0.triggered }.forEach { symbols.insert($0.symbol) }
+        bank.holdings.forEach { symbols.insert($0.symbol) }
+        await refresh(symbols: Array(symbols))
+        checkAlerts()
+        WidgetBridge.publish(bank: bank, market: self)
+    }
+
+    func startAlertTimer() {
+        alertTask?.cancel()
+        alertTask = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.refreshAlerts()
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+            }
+        }
+    }
+
+    func stopAlertTimer() {
+        alertTask?.cancel()
+        alertTask = nil
     }
 
     func startPolling() {
@@ -86,6 +113,10 @@ final class MarketStore: ObservableObject {
             lastRefresh = Date()
             statusMessage = lastError
             saveCache()
+            checkAlerts()
+            if let bank {
+                WidgetBridge.publish(bank: bank, market: self)
+            }
         } else if let lastError {
             statusMessage = lastError
         }
@@ -179,7 +210,10 @@ final class MarketStore: ObservableObject {
             let hit = alert.above ? quote.price >= alert.target : quote.price <= alert.target
             if hit {
                 bank.markAlertTriggered(alert.id)
-                bank.post(banner: "Price alert", body: "\(alert.symbol) is \(SCBFormat.money(quote.price, currency: quote.currency))")
+                let direction = alert.above ? "above" : "below"
+                let body = "\(alert.symbol) is \(direction) \(SCBFormat.money(alert.target, currency: quote.currency)) · now \(SCBFormat.money(quote.price, currency: quote.currency))"
+                bank.post(banner: "Price alert", body: body)
+                SCBNotifier.shared.send(title: "Price alert", body: body, id: "southerncross.alert.\(alert.id)")
             }
         }
     }

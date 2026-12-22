@@ -32,20 +32,25 @@ final class BankStore: ObservableObject {
     @Published var alerts: [PriceAlert]
     @Published var passTypeID: String
     @Published var teamID: String
+    @Published var roundUps: [RoundUpRecord]
+    @Published var roundUpGoalId: String?
     @Published var selectedTab: AppTab = .home
     @Published var showSplash = true
     @Published var presentedSheet: AppSheet?
     @Published var inAppBanner: InAppBanner?
     @Published var searchText = ""
     @Published var notificationStatus: UNAuthorizationStatus = .notDetermined
+    @Published var celebrationGoal: SavingsGoal?
 
     private let storageKey = "southerncross.bank.state.v1"
     private var incomingWork: DispatchWorkItem?
     private var bannerClear: DispatchWorkItem?
     private var incomingIndex = 0
+    private var requestTimer: Timer?
+    weak var market: MarketStore?
 
     enum AppSheet: Identifiable {
-        case pay, request, transfer, inbox, notifications, settings, editAccount(String), contacts, insights, branches, scheduled, wallet, alerts, searchTx
+        case pay, request, transfer, inbox, notifications, settings, editAccount(String), contacts, insights, branches, scheduled, wallet, alerts, searchTx, goals, roundUps, widgets
         var id: String {
             switch self {
             case .pay: return "pay"
@@ -62,6 +67,9 @@ final class BankStore: ObservableObject {
             case .wallet: return "wallet"
             case .alerts: return "alerts"
             case .searchTx: return "searchTx"
+            case .goals: return "goals"
+            case .roundUps: return "roundUps"
+            case .widgets: return "widgets"
             }
         }
     }
@@ -115,8 +123,11 @@ final class BankStore: ObservableObject {
         alerts = seed.alerts
         passTypeID = seed.passTypeID
         teamID = seed.teamID
+        roundUps = seed.roundUps
+        roundUpGoalId = seed.roundUpGoalId
         load()
         applyLaunchArguments()
+        startRequestTimer()
     }
 
     func persist() {
@@ -147,10 +158,15 @@ final class BankStore: ObservableObject {
             faceIDEnabled: false,
             autoLock: .immediately,
             passTypeID: passTypeID,
-            teamID: teamID
+            teamID: teamID,
+            roundUps: roundUps,
+            roundUpGoalId: roundUpGoalId
         )
         if let data = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(data, forKey: storageKey)
+        }
+        if let market {
+            WidgetBridge.publish(bank: self, market: market)
         }
     }
 
@@ -181,6 +197,8 @@ final class BankStore: ObservableObject {
         alerts = state.alerts
         passTypeID = state.passTypeID
         teamID = state.teamID
+        roundUps = state.roundUps
+        roundUpGoalId = state.roundUpGoalId ?? state.goals.first(where: \.roundUpEnabled)?.id
     }
 
     private func applyLaunchArguments() {
@@ -198,11 +216,17 @@ final class BankStore: ObservableObject {
             case "insights": presentedSheet = .insights
             case "branches": presentedSheet = .branches
             case "settings": presentedSheet = .settings
+            case "goals": presentedSheet = .goals
+            case "roundups": presentedSheet = .roundUps
+            case "widgets": presentedSheet = .widgets
+            case "alerts": presentedSheet = .alerts
+            case "inbox", "request": presentedSheet = args[idx + 1] == "request" ? .request : .inbox
             default: break
             }
             if args[idx + 1] == "contacts" { presentedSheet = .contacts }
             if args[idx + 1] == "wallet" { presentedSheet = .wallet }
             if args[idx + 1] == "pay" { presentedSheet = .pay }
+            if args[idx + 1] == "request" { selectedTab = .pay }
         }
     }
 
@@ -220,6 +244,14 @@ final class BankStore: ObservableObject {
     func handleBecameActive() {
         refreshNotificationStatus()
         scheduleIncomingIfNeeded()
+        settleDueRequests()
+        startRequestTimer()
+        Task { await market?.refreshAlerts() }
+    }
+
+    func handleEnteredBackground() {
+        settleDueRequests()
+        MarketRefreshScheduler.schedule()
     }
 
     func account(id: String) -> Account? {
@@ -275,16 +307,100 @@ final class BankStore: ObservableObject {
             at: 0
         )
         persist()
+        applyRoundUp(purchaseAmount: amount, merchant: payee.name)
         post(banner: "Payment sent", body: "\(SCBFormat.money(amount)) to \(payee.name)")
         SCBHaptics.success()
         return true
     }
 
     func requestMoney(from payee: Payee, amount: Double, note: String) {
-        inbox.insert(InboxItem(id: UUID().uuidString, kind: .outgoingRequest, name: payee.name, amount: amount, note: note, date: Date(), unread: false), at: 0)
+        let delay = requestDelay()
+        let acceptAt = Date().addingTimeInterval(delay)
+        let item = InboxItem(
+            id: UUID().uuidString,
+            kind: .outgoingRequest,
+            name: payee.name,
+            amount: amount,
+            note: note,
+            date: Date(),
+            unread: false,
+            acceptAt: acceptAt
+        )
+        inbox.insert(item, at: 0)
         persist()
-        post(banner: "Request sent", body: "\(SCBFormat.money(amount)) from \(payee.name)")
+        requestNotificationPermission()
+        SCBNotifier.shared.schedule(
+            id: requestNotificationID(item.id),
+            title: "Southern Cross",
+            body: "\(payee.name) paid your request of \(SCBFormat.money(amount))",
+            at: acceptAt
+        )
+        startRequestTimer()
+        post(banner: "Request sent", body: "\(SCBFormat.money(amount)) from \(payee.name)", notify: false)
         SCBHaptics.success()
+    }
+
+    func settleDueRequests(now: Date = Date()) {
+        let due = inbox.filter { $0.isPendingOutgoing && ($0.acceptAt ?? .distantFuture) <= now }
+        guard !due.isEmpty else { return }
+        for item in due {
+            settleOutgoingRequest(item, notifyIfMissed: true)
+        }
+    }
+
+    private func settleOutgoingRequest(_ item: InboxItem, notifyIfMissed: Bool) {
+        guard let idx = inbox.firstIndex(where: { $0.id == item.id }), inbox[idx].isPendingOutgoing else { return }
+        guard let accountIndex = accounts.firstIndex(where: { $0.kind == .everyday }) else { return }
+        accounts[accountIndex].balance += item.amount
+        accounts[accountIndex].available += item.amount
+        transactions.insert(
+            LedgerEntry(
+                id: UUID().uuidString,
+                accountId: "everyday",
+                merchant: item.name,
+                detail: item.note.isEmpty ? "Request paid" : item.note,
+                amount: item.amount,
+                category: .income,
+                date: Date(),
+                pending: false
+            ),
+            at: 0
+        )
+        inbox[idx].settled = true
+        inbox[idx].unread = true
+        persist()
+        SCBHaptics.success()
+        let body = "\(item.name) paid your request of \(SCBFormat.money(item.amount))"
+        inAppBanner = InAppBanner(title: "Request paid", body: body)
+        notices.insert(BankNotice(id: UUID().uuidString, title: "Request paid", body: body, date: Date(), unread: true), at: 0)
+        if notifyIfMissed, let acceptAt = item.acceptAt, Date().timeIntervalSince(acceptAt) > 2 {
+            SCBNotifier.shared.cancel(id: requestNotificationID(item.id))
+            SCBNotifier.shared.send(title: "Southern Cross", body: body, id: requestNotificationID(item.id) + ".settled")
+        }
+        persist()
+    }
+
+    private func requestDelay() -> TimeInterval {
+        let args = ProcessInfo.processInfo.arguments
+        if let idx = args.firstIndex(of: "-SCBRequestDelay"), args.indices.contains(idx + 1), let value = Double(args[idx + 1]), value > 0 {
+            return min(value, 300)
+        }
+        return Double.random(in: 20...300)
+    }
+
+    private func requestNotificationID(_ id: String) -> String {
+        "southerncross.request.\(id)"
+    }
+
+    private func startRequestTimer() {
+        requestTimer?.invalidate()
+        guard inbox.contains(where: \.isPendingOutgoing) else { return }
+        requestTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.settleDueRequests()
+                self?.objectWillChange.send()
+            }
+        }
     }
 
     func acceptRequest(_ item: InboxItem) {
@@ -294,6 +410,7 @@ final class BankStore: ObservableObject {
         transactions.insert(LedgerEntry(id: UUID().uuidString, accountId: "everyday", merchant: item.name, detail: item.note, amount: -item.amount, category: .transfer, date: Date(), pending: false), at: 0)
         inbox.removeAll { $0.id == item.id }
         persist()
+        applyRoundUp(purchaseAmount: item.amount, merchant: item.name)
         post(banner: "Request paid", body: "\(SCBFormat.money(item.amount)) to \(item.name)")
     }
 
@@ -402,8 +519,19 @@ final class BankStore: ObservableObject {
         persist()
     }
 
+    func isWatched(_ symbol: String) -> Bool {
+        watchlist.contains(symbol)
+    }
+
     func addAlert(_ alert: PriceAlert) {
         alerts.insert(alert, at: 0)
+        persist()
+        requestNotificationPermission()
+        Task { await market?.refreshAlerts() }
+    }
+
+    func deleteAlert(_ id: String) {
+        alerts.removeAll { $0.id == id }
         persist()
     }
 
@@ -412,6 +540,137 @@ final class BankStore: ObservableObject {
             alerts[idx].triggered = true
             persist()
         }
+    }
+
+    func upsertGoal(_ goal: SavingsGoal) {
+        if let idx = goals.firstIndex(where: { $0.id == goal.id }) {
+            goals[idx] = goal
+        } else {
+            goals.insert(goal, at: 0)
+        }
+        if goal.roundUpEnabled {
+            roundUpGoalId = goal.id
+            for i in goals.indices where goals[i].id != goal.id {
+                goals[i].roundUpEnabled = false
+            }
+        } else if roundUpGoalId == goal.id {
+            roundUpGoalId = goals.first(where: \.roundUpEnabled)?.id
+        }
+        persist()
+    }
+
+    func deleteGoal(_ id: String) {
+        goals.removeAll { $0.id == id }
+        roundUps.removeAll { $0.goalId == id }
+        if roundUpGoalId == id { roundUpGoalId = goals.first?.id }
+        persist()
+    }
+
+    @discardableResult
+    func moveToGoal(_ id: String, amount: Double) -> Bool {
+        guard amount > 0, let goalIndex = goals.firstIndex(where: { $0.id == id }),
+              let accountIndex = accounts.firstIndex(where: { $0.kind == .everyday }),
+              accounts[accountIndex].available >= amount else { return false }
+        accounts[accountIndex].balance -= amount
+        accounts[accountIndex].available -= amount
+        goals[goalIndex].saved += amount
+        transactions.insert(
+            LedgerEntry(id: UUID().uuidString, accountId: "everyday", merchant: "Goal · \(goals[goalIndex].name)", detail: "Moved to savings goal", amount: -amount, category: .transfer, date: Date(), pending: false),
+            at: 0
+        )
+        celebrateIfNeeded(goalIndex)
+        persist()
+        SCBHaptics.success()
+        return true
+    }
+
+    @discardableResult
+    func moveFromGoal(_ id: String, amount: Double) -> Bool {
+        guard amount > 0, let goalIndex = goals.firstIndex(where: { $0.id == id }),
+              goals[goalIndex].saved >= amount,
+              let accountIndex = accounts.firstIndex(where: { $0.kind == .everyday }) else { return false }
+        goals[goalIndex].saved -= amount
+        if goals[goalIndex].saved + 0.0001 < goals[goalIndex].target {
+            goals[goalIndex].celebrated = false
+        }
+        accounts[accountIndex].balance += amount
+        accounts[accountIndex].available += amount
+        transactions.insert(
+            LedgerEntry(id: UUID().uuidString, accountId: "everyday", merchant: "Goal · \(goals[goalIndex].name)", detail: "Moved back to Everyday", amount: amount, category: .transfer, date: Date(), pending: false),
+            at: 0
+        )
+        persist()
+        SCBHaptics.success()
+        return true
+    }
+
+    @discardableResult
+    func recordCardPurchase(merchant: String, amount: Double) -> Bool {
+        let name = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard amount > 0, !name.isEmpty, !cardFrozen, contactless || onlinePayments,
+              let idx = accounts.firstIndex(where: { $0.kind == .everyday }),
+              accounts[idx].available >= amount else { return false }
+        accounts[idx].balance -= amount
+        accounts[idx].available -= amount
+        transactions.insert(
+            LedgerEntry(id: UUID().uuidString, accountId: "everyday", merchant: name, detail: "Card purchase", amount: -amount, category: .shopping, date: Date(), pending: false),
+            at: 0
+        )
+        persist()
+        applyRoundUp(purchaseAmount: amount, merchant: name)
+        post(banner: "Card purchase", body: "\(SCBFormat.money(amount)) at \(name)")
+        SCBHaptics.success()
+        return true
+    }
+
+    private func applyRoundUp(purchaseAmount: Double, merchant: String) {
+        guard let goalId = roundUpGoalId ?? goals.first(where: \.roundUpEnabled)?.id,
+              let goalIndex = goals.firstIndex(where: { $0.id == goalId }),
+              goals[goalIndex].roundUpEnabled else { return }
+        let increment = max(1, goals[goalIndex].roundUpIncrement)
+        let delta = Self.roundUpDelta(amount: purchaseAmount, increment: increment)
+        guard delta > 0.0001,
+              let accountIndex = accounts.firstIndex(where: { $0.kind == .everyday }),
+              accounts[accountIndex].available >= delta else { return }
+        accounts[accountIndex].balance -= delta
+        accounts[accountIndex].available -= delta
+        goals[goalIndex].saved += delta
+        roundUps.insert(
+            RoundUpRecord(
+                id: UUID().uuidString,
+                goalId: goals[goalIndex].id,
+                goalName: goals[goalIndex].name,
+                merchant: merchant,
+                purchaseAmount: purchaseAmount,
+                roundUpAmount: delta,
+                increment: increment,
+                date: Date()
+            ),
+            at: 0
+        )
+        transactions.insert(
+            LedgerEntry(id: UUID().uuidString, accountId: "everyday", merchant: "Round-up · \(goals[goalIndex].name)", detail: merchant, amount: -delta, category: .transfer, date: Date(), pending: false),
+            at: 0
+        )
+        celebrateIfNeeded(goalIndex)
+        persist()
+    }
+
+    static func roundUpDelta(amount: Double, increment: Double) -> Double {
+        let cents = (amount * 100).rounded() / 100
+        let step = max(increment, 0.01)
+        let remainder = (cents / step).rounded(.towardZero) * step
+        let gap = ((cents - remainder) * 100).rounded() / 100
+        if gap < 0.001 { return 0 }
+        return ((step - gap) * 100).rounded() / 100
+    }
+
+    private func celebrateIfNeeded(_ index: Int) {
+        guard goals.indices.contains(index), goals[index].isReached, !goals[index].celebrated else { return }
+        goals[index].celebrated = true
+        celebrationGoal = goals[index]
+        SCBHaptics.success()
+        SCBHaptics.thud()
     }
 
     func scheduleIncomingIfNeeded() {

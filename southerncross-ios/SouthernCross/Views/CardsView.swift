@@ -5,6 +5,9 @@ struct CardsView: View {
     @EnvironmentObject private var wallet: WalletPassController
     @StateObject private var tilt = TiltMonitor()
     @State private var flipped = false
+    @State private var merchant = "Batavia Coast Cafe"
+    @State private var amount = "6.50"
+    @State private var purchaseError: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -29,6 +32,7 @@ struct CardsView: View {
                 if let message = wallet.statusMessage {
                     Text(message).font(.footnote).foregroundColor(SCBTheme.muted)
                 }
+                contactlessPay
                 controls
             }
             .padding(20)
@@ -111,6 +115,39 @@ struct CardsView: View {
         )
         .shadow(color: Color.black.opacity(0.25), radius: 18, y: 10)
         .opacity(store.cardFrozen ? 0.7 : 1)
+    }
+
+    private var contactlessPay: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Contactless payment")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(SCBTheme.ink)
+                TextField("Merchant", text: $merchant)
+                    .textFieldStyle(.roundedBorder)
+                TextField("Amount", text: $amount)
+                    .keyboardType(.decimalPad)
+                    .textFieldStyle(.roundedBorder)
+                if let purchaseError {
+                    Text(purchaseError).font(.footnote).foregroundColor(SCBTheme.loss)
+                }
+                Button("Pay with card") {
+                    let value = Double(amount) ?? 0
+                    if store.recordCardPurchase(merchant: merchant, amount: value) {
+                        purchaseError = nil
+                    } else {
+                        purchaseError = store.cardFrozen ? "Unfreeze the card to pay." : "Check the amount, card controls, and Everyday balance."
+                        SCBHaptics.error()
+                    }
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(SCBTheme.navyDeep)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(SCBTheme.goldGradient)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
     }
 
     private var controls: some View {

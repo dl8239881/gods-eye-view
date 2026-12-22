@@ -57,6 +57,7 @@ struct InvestView: View {
                 Image(systemName: "bell.badge")
                     .foregroundColor(SCBTheme.ink)
             }
+            .accessibilityLabel("Price alerts")
         }
     }
 
@@ -99,19 +100,21 @@ struct InvestView: View {
         GlassCard(padding: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(market.searchHits) { hit in
-                    Button {
-                        pathSymbol = hit.symbol
-                        if !store.watchlist.contains(hit.symbol) { store.toggleWatch(hit.symbol) }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(hit.symbol).font(.system(size: 14, weight: .semibold)).foregroundColor(SCBTheme.ink)
-                                Text(hit.name).font(.caption).foregroundColor(SCBTheme.muted)
+                    HStack {
+                        Button {
+                            pathSymbol = hit.symbol
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(hit.symbol).font(.system(size: 14, weight: .semibold)).foregroundColor(SCBTheme.ink)
+                                    Text(hit.name).font(.caption).foregroundColor(SCBTheme.muted)
+                                }
+                                Spacer()
+                                Text(hit.exchange).font(.caption2).foregroundColor(SCBTheme.muted)
                             }
-                            Spacer()
-                            Text(hit.exchange).font(.caption2).foregroundColor(SCBTheme.muted)
+                            .padding(.vertical, 8)
                         }
-                        .padding(.vertical, 8)
+                        watchStar(hit.symbol)
                     }
                 }
             }
@@ -124,7 +127,10 @@ struct InvestView: View {
             GlassCard(padding: 8) {
                 VStack(spacing: 0) {
                     ForEach(store.watchlist, id: \.self) { symbol in
-                        Button { pathSymbol = symbol } label: { quoteRow(symbol) }
+                        HStack(spacing: 8) {
+                            Button { pathSymbol = symbol } label: { quoteRow(symbol) }
+                            watchStar(symbol)
+                        }
                     }
                 }
             }
@@ -174,6 +180,8 @@ struct InvestView: View {
                 Text(symbol).font(.system(size: 14, weight: .semibold)).foregroundColor(SCBTheme.ink)
                 Text(quote?.marketState ?? "—").font(.caption2).foregroundColor(SCBTheme.muted)
             }
+            SparklineView(values: (market.charts[symbol] ?? []).map(\.close), up: (quote?.changePct ?? 0) >= 0)
+                .frame(width: 64, height: 22)
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(quote.map { SCBFormat.money($0.price, currency: $0.currency) } ?? "…")
@@ -185,6 +193,20 @@ struct InvestView: View {
             }
         }
         .padding(.vertical, 8)
+    }
+
+    private func watchStar(_ symbol: String) -> some View {
+        Button {
+            SCBHaptics.select()
+            store.toggleWatch(symbol)
+        } label: {
+            Image(systemName: store.isWatched(symbol) ? "star.fill" : "star")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(store.isWatched(symbol) ? SCBTheme.gold : SCBTheme.muted)
+                .frame(width: 32, height: 32)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(store.isWatched(symbol) ? "Remove from watchlist" : "Add to watchlist")
     }
 
     private func holdingRow(_ holding: Holding) -> some View {
@@ -227,6 +249,13 @@ struct StockDetailView: View {
                         Text(quote?.name ?? "").foregroundColor(SCBTheme.muted)
                     }
                     Spacer()
+                    Button {
+                        SCBHaptics.select()
+                        store.toggleWatch(symbol)
+                    } label: {
+                        Image(systemName: store.isWatched(symbol) ? "star.fill" : "star")
+                            .foregroundColor(SCBTheme.gold)
+                    }
                     Text(quote?.marketState ?? "")
                         .font(.system(size: 12, weight: .bold))
                         .padding(.horizontal, 8)
@@ -342,13 +371,24 @@ struct StockDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Price alert").font(.headline)
             TextField("Target price", text: $alertPrice).keyboardType(.decimalPad).textFieldStyle(.roundedBorder)
-            Button("Alert when above") {
-                if let target = Double(alertPrice) {
-                    store.addAlert(PriceAlert(id: UUID().uuidString, symbol: symbol, target: target, above: true, triggered: false))
-                    SCBHaptics.success()
+            HStack {
+                Button("Alert when above") {
+                    saveAlert(above: true)
                 }
+                .buttonStyle(TradeButtonStyle(fill: SCBTheme.navy))
+                Button("Alert when below") {
+                    saveAlert(above: false)
+                }
+                .buttonStyle(TradeButtonStyle(fill: SCBTheme.navyMid))
             }
         }
+    }
+
+    private func saveAlert(above: Bool) {
+        guard let target = Double(alertPrice), target > 0 else { return }
+        store.addAlert(PriceAlert(id: UUID().uuidString, symbol: symbol, target: target, above: above, triggered: false))
+        alertPrice = ""
+        SCBHaptics.success()
     }
 }
 
@@ -365,17 +405,72 @@ struct TradeButtonStyle: ButtonStyle {
     }
 }
 
+struct SparklineView: View {
+    let values: [Double]
+    let up: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let points = values.isEmpty ? [0.0, 0.0] : values
+            let minV = points.min() ?? 0
+            let maxV = points.max() ?? 1
+            let span = max(maxV - minV, 0.0001)
+            Path { path in
+                for (index, value) in points.enumerated() {
+                    let x = geo.size.width * CGFloat(index) / CGFloat(max(points.count - 1, 1))
+                    let y = geo.size.height * (1 - CGFloat((value - minV) / span))
+                    if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                    else { path.addLine(to: CGPoint(x: x, y: y)) }
+                }
+            }
+            .stroke(up ? SCBTheme.gain : SCBTheme.loss, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+        }
+    }
+}
+
 struct AlertsView: View {
     @EnvironmentObject private var store: BankStore
     @Environment(\.dismiss) private var dismiss
+    @State private var symbol = "BHP.AX"
+    @State private var target = ""
+    @State private var above = true
 
     var body: some View {
         NavigationView {
-            List(store.alerts) { alert in
-                VStack(alignment: .leading) {
-                    Text(alert.symbol).font(.headline)
-                    Text("\(alert.above ? "Above" : "Below") \(alert.target) \(alert.triggered ? "· triggered" : "")")
-                        .font(.caption).foregroundColor(SCBTheme.muted)
+            List {
+                Section("New alert") {
+                    TextField("Symbol", text: $symbol)
+                        .textInputAutocapitalization(.characters)
+                    TextField("Price", text: $target).keyboardType(.decimalPad)
+                    Picker("Trigger", selection: $above) {
+                        Text("Above").tag(true)
+                        Text("Below").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    Button("Save alert") {
+                        guard let price = Double(target), price > 0 else { return }
+                        store.addAlert(PriceAlert(id: UUID().uuidString, symbol: symbol.uppercased(), target: price, above: above, triggered: false))
+                        target = ""
+                        SCBHaptics.success()
+                    }
+                }
+                Section("Alerts") {
+                    if store.alerts.isEmpty {
+                        Text("No price alerts yet.").foregroundColor(SCBTheme.muted)
+                    }
+                    ForEach(store.alerts) { alert in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(alert.symbol).font(.headline)
+                            Text("\(alert.above ? "Above" : "Below") \(SCBFormat.money(alert.target))\(alert.triggered ? " · triggered" : "")")
+                                .font(.caption)
+                                .foregroundColor(alert.triggered ? SCBTheme.gold : SCBTheme.muted)
+                        }
+                    }
+                    .onDelete { indexSet in
+                        for index in indexSet {
+                            store.deleteAlert(store.alerts[index].id)
+                        }
+                    }
                 }
             }
             .navigationTitle("Price alerts")

@@ -9,6 +9,7 @@ struct HomeView: View {
                 topBar
                 hero
                 accountStrip
+                goalsStrip
                 actions
                 ledger
             }
@@ -128,6 +129,50 @@ struct HomeView: View {
         .onLongPressGesture {
             SCBHaptics.press()
             store.presentedSheet = .editAccount(account.id)
+        }
+    }
+
+    private var goalsStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Savings goals")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(SCBTheme.ink)
+                Spacer()
+                Button("See all") {
+                    SCBHaptics.tap()
+                    store.presentedSheet = .goals
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(SCBTheme.gold)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(store.goals.prefix(4)) { goal in
+                        Button {
+                            store.presentedSheet = .goals
+                        } label: {
+                            HStack(spacing: 10) {
+                                GoalRing(progress: goal.progress, label: goal.emoji, symbol: goal.symbol)
+                                    .frame(width: 42, height: 42)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(goal.name)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundColor(SCBTheme.ink)
+                                        .lineLimit(1)
+                                    Text("\(Int((goal.progress * 100).rounded()))%")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundColor(SCBTheme.gold)
+                                }
+                            }
+                            .padding(10)
+                            .background(SCBTheme.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
     }
 

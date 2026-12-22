@@ -34,6 +34,13 @@ struct RootView: View {
                 PrivacyCoverView()
                     .zIndex(3)
             }
+
+            if let goal = store.celebrationGoal, !store.showSplash, !lock.isLocked {
+                CelebrationOverlay(goal: goal) {
+                    store.celebrationGoal = nil
+                }
+                .zIndex(4)
+            }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.86), value: store.showSplash)
         .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.84), value: store.inAppBanner?.id)
@@ -74,6 +81,9 @@ struct RootView: View {
         case .wallet: WalletSettingsView()
         case .alerts: AlertsView()
         case .searchTx: TransactionSearchView()
+        case .goals: GoalsView()
+        case .roundUps: RoundUpHistoryView()
+        case .widgets: WidgetGalleryView()
         }
     }
 }

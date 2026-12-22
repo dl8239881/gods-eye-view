@@ -15,9 +15,12 @@ Artwork, the constellation mark, and the SCB debit card are original.
 - Pay anyone / PayID, request money with inbox, transfers, scheduled payments
 - Contacts import with `CNContactStore` and `CNContactPickerViewController`
 - Face ID and 4/6-digit PIN lock, Keychain-hashed PIN, lockout after 5 wrong tries
-- Invest tab with live Yahoo Finance quotes, search, watchlist, charts, buy/sell from Everyday, portfolio P/L, alerts
+- Savings goals with progress rings, Everyday transfers, round-ups, and a round-up history
+- Home Screen and Lock Screen widgets via the `SouthernCrossWidgets` extension
+- Invest tab with live Yahoo Finance quotes, search, watchlist stars and sparklines, charts, buy/sell from Everyday, portfolio P/L, and price alerts
+- Requested payments settle automatically within five minutes, including after the app is backgrounded
 - Original SCB debit card with flip, holographic tilt, freeze and card controls
-- Spending insights, branch and ATM map (Geraldton WA and Perth), local notifications
+- Spending insights, branch and ATM map (Geraldton WA and Perth), local notifications, background quote refresh
 - CarPlay balances, portfolio, recent transactions, nearby branches
 - Add to Apple Wallet using a signed storeCard `.pkpass`
 
@@ -29,6 +32,8 @@ cd southerncross-ios
 ```
 
 The IPA is written to `southerncross-ios/build/SouthernCross.ipa`. Sign it with AppDB.
+
+The package embeds `SouthernCrossWidgets.appex` (`com.dylanlang.southerncross.widgets`). Widgets read balances, goals, and the watchlist from App Group `group.com.dylanlang.southerncross`. After AppDB re-signs the IPA, keep that App Group on both the app and the widget extension. If the signer drops the group, widgets still install but show placeholder figures until the entitlement is restored.
 
 A GitHub Actions workflow, **Southern Cross unsigned IPA**, builds the same package.
 
@@ -79,5 +84,6 @@ The signed file is written to `tools/pass-out/SouthernCross.pkpass`. AirDrop it 
 -SCBSetupPIN 2580
 -SCBUnlock
 -SCBSkipOnboarding
--SCBScreen splash|lock|home|invest|stock|pay|card|contacts|wallet
+-SCBScreen splash|lock|home|invest|stock|pay|card|contacts|wallet|goals|roundups|alerts|widgets|request
+-SCBRequestDelay 20
 ```

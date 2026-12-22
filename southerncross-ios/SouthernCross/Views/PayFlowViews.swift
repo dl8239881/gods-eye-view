@@ -31,6 +31,9 @@ struct PayHubView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(SCBTheme.gold)
                 }
+                if !store.inbox.filter(\.isPendingOutgoing).isEmpty {
+                    pendingRequests
+                }
                 GlassCard(padding: 8) {
                     VStack(spacing: 0) {
                         ForEach(store.payees) { payee in
@@ -52,6 +55,28 @@ struct PayHubView: View {
             .padding(20)
         }
         .background(SCBTheme.paper.ignoresSafeArea())
+    }
+
+    private var pendingRequests: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Pending requests")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(SCBTheme.ink)
+            GlassCard(padding: 10) {
+                VStack(spacing: 8) {
+                    ForEach(store.inbox.filter(\.isPendingOutgoing)) { item in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.system(size: 14, weight: .semibold)).foregroundColor(SCBTheme.ink)
+                                Text(SCBFormat.money(item.amount)).font(.caption).foregroundColor(SCBTheme.muted)
+                            }
+                            Spacer()
+                            RequestCountdown(acceptAt: item.acceptAt)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func hub(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
@@ -222,6 +247,10 @@ struct InboxView: View {
                             store.acceptRequest(item)
                         }
                         .font(.system(size: 13, weight: .semibold))
+                    } else if item.isPendingOutgoing {
+                        RequestCountdown(acceptAt: item.acceptAt)
+                    } else if item.kind == .outgoingRequest && item.settled {
+                        Text("Paid").font(.caption.weight(.semibold)).foregroundColor(SCBTheme.gain)
                     }
                 }
             }
@@ -260,6 +289,27 @@ struct ScheduledView: View {
             .navigationTitle("Scheduled")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
+    }
+}
+
+struct RequestCountdown: View {
+    let acceptAt: Date?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(label(now: context.date))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(SCBTheme.gold)
+        }
+    }
+
+    private func label(now: Date) -> String {
+        guard let acceptAt else { return "Pending" }
+        let remaining = Int(acceptAt.timeIntervalSince(now).rounded(.up))
+        if remaining <= 0 { return "Settling…" }
+        let minutes = remaining / 60
+        let seconds = remaining % 60
+        return String(format: "Pays in %d:%02d", minutes, seconds)
     }
 }
 
