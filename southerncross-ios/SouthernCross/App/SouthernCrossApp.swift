@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct SouthernCrossApp: App {
@@ -40,13 +41,4 @@ struct SouthernCrossApp: App {
     }
 }
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        if connectingSceneSession.role.rawValue == "CPTemplateApplicationSceneSessionRoleApplication" {
-            let config = UISceneConfiguration(name: "CarPlay", sessionRole: connectingSceneSession.role)
-            config.delegateClass = CarPlaySceneDelegate.self
-            return config
-        }
-        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
-    }
-}
+final class AppDelegate: NSObject, UIApplicationDelegate {}

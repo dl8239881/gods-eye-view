@@ -28,10 +28,10 @@ enum PKCS7Signer {
         guard status == errSecSuccess, let array = items as? [[String: Any]], let first = array.first else {
             throw PKCS7Error.importFailed
         }
-        guard let identity = first[kSecImportItemIdentity as String] else {
+        guard let identityRef = first[kSecImportItemIdentity as String] else {
             throw PKCS7Error.identityMissing
         }
-        let secIdentity = identity as! SecIdentity
+        let secIdentity = identityRef as! SecIdentity
         var certificate: SecCertificate?
         SecIdentityCopyCertificate(secIdentity, &certificate)
         guard let certificate else { throw PKCS7Error.certificateMissing }

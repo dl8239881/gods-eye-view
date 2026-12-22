@@ -3,7 +3,6 @@ import Foundation
 import UIKit
 
 @objc(CarPlaySceneDelegate)
-@MainActor
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     var interfaceController: CPInterfaceController?
 
@@ -16,7 +15,18 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         self.interfaceController = nil
     }
 
+    private func onMain<T>(_ work: () -> T) -> T {
+        if Thread.isMainThread { return work() }
+        return DispatchQueue.main.sync(execute: work)
+    }
+
     private func rootTemplate() -> CPListTemplate {
+        onMain {
+            self.buildRootTemplate()
+        }
+    }
+
+    private func buildRootTemplate() -> CPListTemplate {
         let bank = BankStore.shared
         let market = MarketStore.shared
         let balances = CPListItem(text: "Account balances", detailText: balanceLine(bank))
@@ -53,6 +63,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func balancesTemplate() -> CPInformationTemplate {
+        onMain { self.buildBalancesTemplate() }
+    }
+
+    private func buildBalancesTemplate() -> CPInformationTemplate {
         let bank = BankStore.shared
         let items = bank.accounts.map {
             CPInformationItem(title: $0.name, detail: SCBFormat.money($0.balance))
@@ -61,6 +75,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func portfolioTemplate() -> CPInformationTemplate {
+        onMain { self.buildPortfolioTemplate() }
+    }
+
+    private func buildPortfolioTemplate() -> CPInformationTemplate {
         let market = MarketStore.shared
         let bank = BankStore.shared
         var items = [
@@ -76,6 +94,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func transactionsTemplate() -> CPListTemplate {
+        onMain { self.buildTransactionsTemplate() }
+    }
+
+    private func buildTransactionsTemplate() -> CPListTemplate {
         let items = BankStore.shared.transactions.prefix(8).map { entry in
             CPListItem(text: entry.merchant, detailText: SCBFormat.money(entry.amount))
         }
