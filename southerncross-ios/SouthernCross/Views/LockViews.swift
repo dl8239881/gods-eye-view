@@ -19,11 +19,10 @@ struct PINSetupView: View {
                 Text(message)
                     .font(.system(size: 14))
                     .foregroundColor(.white.opacity(0.75))
-                Picker("PIN length", selection: $length) {
-                    Text("4 digits").tag(4)
-                    Text("6 digits").tag(6)
+                HStack(spacing: 8) {
+                    pinLengthChip(4)
+                    pinLengthChip(6)
                 }
-                .pickerStyle(.segmented)
                 .padding(.horizontal, 48)
                 .onChange(of: length) { _ in
                     first = ""; confirm = ""; confirming = false
@@ -45,6 +44,22 @@ struct PINSetupView: View {
             }
             .padding(.top, 48)
         }
+    }
+
+    private func pinLengthChip(_ value: Int) -> some View {
+        Button {
+            SCBHaptics.select()
+            length = value
+        } label: {
+            Text("\(value) digits")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(length == value ? SCBTheme.navyDeep : .white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(length == value ? SCBTheme.gold : Color.white.opacity(0.12))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 

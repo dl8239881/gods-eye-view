@@ -110,7 +110,7 @@ struct PINPad: View {
             HStack(spacing: 12) {
                 ForEach(0..<length, id: \.self) { idx in
                     Circle()
-                        .fill(idx < pin.count ? SCBTheme.gold : Color.white.opacity(0.18))
+                        .fill(idx < pin.count ? SCBTheme.goldBright : Color.white.opacity(0.38))
                         .frame(width: 12, height: 12)
                 }
             }
@@ -199,16 +199,16 @@ struct InAppBannerView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            SCBMark(size: 28)
+            SCBMark(size: 28, ink: SCBTheme.goldBright, ring: SCBTheme.gold)
             VStack(alignment: .leading, spacing: 2) {
                 Text(banner.title).font(.system(size: 13, weight: .semibold)).foregroundColor(.white)
-                Text(banner.body).font(.system(size: 12)).foregroundColor(.white.opacity(0.8))
+                Text(banner.body).font(.system(size: 12)).foregroundColor(.white.opacity(0.82))
             }
             Spacer()
         }
         .padding(12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(SCBTheme.gold.opacity(0.35), lineWidth: 1))
+        .background(SCBTheme.navy, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(SCBTheme.gold.opacity(0.45), lineWidth: 1))
         .padding(.horizontal, 16)
     }
 }

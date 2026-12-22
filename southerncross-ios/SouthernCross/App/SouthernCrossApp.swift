@@ -23,11 +23,6 @@ struct SouthernCrossApp: App {
                 .environmentObject(lock)
                 .environmentObject(wallet)
                 .onAppear {
-                    let args = ProcessInfo.processInfo.arguments
-                    let screenshot = args.contains("-SCBScreen") || args.contains("-SCBHoldSplash")
-                    if !screenshot {
-                        store.requestNotificationPermission()
-                    }
                     store.refreshNotificationStatus()
                     store.handleBecameActive()
                 }

@@ -54,33 +54,45 @@ enum ContactsService {
     }
 }
 
-struct ContactPicker: UIViewControllerRepresentable {
-    var onPick: ([CNContact]) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
-
-    func makeUIViewController(context: Context) -> CNContactPickerViewController {
+/// Presents the system contact picker from the top view controller.
+/// Nesting `CNContactPickerViewController` inside a SwiftUI sheet leaves Done unresponsive.
+enum ContactPickerPresenter {
+    @MainActor
+    static func present(onPick: @escaping ([CNContact]) -> Void) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.flatMap(\.windows).first
+        guard var top = window?.rootViewController else { return }
+        while let presented = top.presentedViewController {
+            top = presented
+        }
+        let session = Session(onPick: onPick)
+        Session.current = session
         let picker = CNContactPickerViewController()
-        picker.delegate = context.coordinator
+        picker.delegate = session
         picker.predicateForEnablingContact = NSPredicate(value: true)
-        return picker
+        top.present(picker, animated: true)
     }
 
-    func updateUIViewController(_ uiViewController: CNContactPickerViewController, context: Context) {}
+    private final class Session: NSObject, CNContactPickerDelegate {
+        static var current: Session?
+        let onPick: ([CNContact]) -> Void
 
-    final class Coordinator: NSObject, CNContactPickerDelegate {
-        let parent: ContactPicker
-        init(parent: ContactPicker) { self.parent = parent }
+        init(onPick: @escaping ([CNContact]) -> Void) {
+            self.onPick = onPick
+        }
 
         func contactPicker(_ picker: CNContactPickerViewController, didSelect contacts: [CNContact]) {
-            parent.onPick(contacts)
+            onPick(contacts)
+            Session.current = nil
         }
 
         func contactPicker(_ picker: CNContactPickerViewController, didSelect contact: CNContact) {
-            parent.onPick([contact])
+            onPick([contact])
+            Session.current = nil
         }
 
-        func contactPickerDidCancel(_ picker: CNContactPickerViewController) {}
+        func contactPickerDidCancel(_ picker: CNContactPickerViewController) {
+            Session.current = nil
+        }
     }
 }

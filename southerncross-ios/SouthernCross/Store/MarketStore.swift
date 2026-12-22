@@ -202,9 +202,6 @@ final class MarketStore: ObservableObject {
     }
 }
 
-extension Quote: Codable {}
-extension ChartPoint: Codable {}
-
 private struct CachePayload: Codable {
     var quotes: [Quote]
     var fx: Double

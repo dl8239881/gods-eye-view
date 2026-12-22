@@ -233,7 +233,7 @@ struct WalletSettingsView: View {
     var body: some View {
         NavigationView {
             Form {
-                Section("Apple Wallet pass") {
+                Section {
                     Text("Import your Pass Type ID certificate (.p12) and enter its Pass Type ID + Team ID. Southern Cross then builds a store card with your name, last 4, Everyday balance, account QR, and nearby branches.")
                         .font(.footnote)
                         .foregroundColor(SCBTheme.muted)

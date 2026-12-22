@@ -15,7 +15,13 @@ enum KeychainStore {
         var add = query
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
+        let status = SecItemAdd(add as CFDictionary, nil)
+        // Unsigned simulator builds can reject Keychain writes. Keep the PIN usable.
+        if status == errSecSuccess {
+            UserDefaults.standard.removeObject(forKey: fallbackKey(account))
+        } else {
+            UserDefaults.standard.set(data, forKey: fallbackKey(account))
+        }
     }
 
     static func get(account: String) -> Data? {
@@ -28,8 +34,10 @@ enum KeychainStore {
         ]
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess else { return nil }
-        return item as? Data
+        if status == errSecSuccess, let data = item as? Data {
+            return data
+        }
+        return UserDefaults.standard.data(forKey: fallbackKey(account))
     }
 
     static func delete(account: String) {
@@ -39,6 +47,11 @@ enum KeychainStore {
             kSecAttrAccount as String: account
         ]
         SecItemDelete(query as CFDictionary)
+        UserDefaults.standard.removeObject(forKey: fallbackKey(account))
+    }
+
+    private static func fallbackKey(_ account: String) -> String {
+        "southerncross.keychain.fallback.\(account)"
     }
 
     static func setString(_ value: String, account: String) {

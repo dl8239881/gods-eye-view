@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SplashView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appear = false
+    @State private var appear = true
     @State private var twinkle = false
 
     var body: some View {
@@ -17,8 +17,8 @@ struct SplashView: View {
                             .offset(starOffset(idx))
                     }
                     SCBMark(size: 108, ink: SCBTheme.goldBright, ring: SCBTheme.gold)
-                        .scaleEffect(appear ? 1 : 0.7)
-                        .opacity(appear ? 1 : 0)
+                        .scaleEffect(appear ? 1 : 0.92)
+                        .opacity(appear ? 1 : 0.85)
                 }
                 Text("Southern Cross")
                     .font(.system(size: 30, weight: .semibold, design: .serif))
@@ -32,11 +32,10 @@ struct SplashView: View {
             }
         }
         .onAppear {
+            appear = true
             if reduceMotion {
-                appear = true
                 twinkle = true
             } else {
-                withAnimation(.spring(response: 0.75, dampingFraction: 0.78)) { appear = true }
                 withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { twinkle = true }
             }
         }

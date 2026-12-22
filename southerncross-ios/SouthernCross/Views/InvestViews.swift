@@ -277,12 +277,17 @@ struct StockDetailView: View {
 
     private var chart: some View {
         let points = market.charts[symbol] ?? []
+        let closes = points.map(\.close)
+        let low = (closes.min() ?? 0)
+        let high = (closes.max() ?? 1)
+        let pad = max((high - low) * 0.12, max(high * 0.01, 0.5))
         return Chart(points) { point in
             LineMark(x: .value("Time", point.date), y: .value("Price", point.close))
                 .foregroundStyle(SCBTheme.gold)
             AreaMark(x: .value("Time", point.date), y: .value("Price", point.close))
                 .foregroundStyle(SCBTheme.gold.opacity(0.12))
         }
+        .chartYScale(domain: (low - pad)...(high + pad))
         .chartXAxis(.hidden)
         .frame(height: 220)
         .padding(8)

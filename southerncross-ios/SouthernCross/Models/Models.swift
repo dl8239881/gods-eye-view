@@ -169,7 +169,7 @@ struct Branch: Identifiable, Hashable {
     var hours: String
 }
 
-struct Quote: Identifiable, Hashable {
+struct Quote: Identifiable, Hashable, Codable {
     var id: String { symbol }
     var symbol: String
     var name: String
@@ -191,7 +191,7 @@ struct Quote: Identifiable, Hashable {
     var changePct: Double { previousClose == 0 ? 0 : (change / previousClose) * 100 }
 }
 
-struct ChartPoint: Identifiable, Hashable {
+struct ChartPoint: Identifiable, Hashable, Codable {
     var id: Date { date }
     var date: Date
     var close: Double

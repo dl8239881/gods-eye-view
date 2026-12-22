@@ -4,7 +4,6 @@ import SwiftUI
 struct ContactsImportView: View {
     @EnvironmentObject private var store: BankStore
     @Environment(\.dismiss) private var dismiss
-    @State private var showPicker = false
     @State private var status = "Import people from Contacts as PayID payees."
     @State private var editing: Payee?
     @State private var showEditor = false
@@ -15,7 +14,11 @@ struct ContactsImportView: View {
                 Section {
                     Button("Choose contacts") {
                         SCBHaptics.tap()
-                        showPicker = true
+                        ContactPickerPresenter.present { contacts in
+                            let payees = contacts.compactMap(ContactsService.payee(from:))
+                            store.importPayees(payees)
+                            status = "Imported \(payees.count) selected contact\(payees.count == 1 ? "" : "s")."
+                        }
                     }
                     Button("Import all contacts") {
                         Task { await importAll() }
@@ -49,14 +52,6 @@ struct ContactsImportView: View {
             }
             .navigationTitle("Contacts")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
-            .sheet(isPresented: $showPicker) {
-                ContactPicker { contacts in
-                    let payees = contacts.compactMap(ContactsService.payee(from:))
-                    store.importPayees(payees)
-                    status = "Imported \(payees.count) selected contact\(payees.count == 1 ? "" : "s")."
-                    showPicker = false
-                }
-            }
             .sheet(isPresented: $showEditor) {
                 if let editing {
                     PayeeEditor(payee: editing)

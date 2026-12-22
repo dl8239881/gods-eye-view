@@ -2,6 +2,7 @@ import CryptoKit
 import Foundation
 import UIKit
 
+@MainActor
 enum PassBuilder {
     static func buildUnsignedFiles(bank: BankStore) -> [String: Data] {
         let everyday = bank.everyday

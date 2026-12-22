@@ -11,6 +11,7 @@ struct RootView: View {
             Group {
                 if store.showSplash {
                     SplashView()
+                        .transition(.opacity)
                 } else if lock.needsPINSetup {
                     PINSetupView()
                 } else if lock.isLocked {
