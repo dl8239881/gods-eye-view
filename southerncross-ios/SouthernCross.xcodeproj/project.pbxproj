@@ -1,0 +1,512 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BF35CEB394B7B3FB8BAC86B /* SouthernCrossApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7274934BC2185AAE4E2FA913 /* SouthernCrossApp.swift */; };
+		BF9D15558474FC0799445193 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33346B447114E1F8A0E74B82 /* CarPlaySceneDelegate.swift */; };
+		BC83ECE9193104267271D1F0 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B478781C7FE3A3D03A358E /* ContactsService.swift */; };
+		B3CBBC4B68A0C2D80087A2CE /* SCBHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29484F984A1B99C50175D9BE /* SCBHaptics.swift */; };
+		2CF6958BE9B54326A894C846 /* YahooFinanceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8410187ECD8007F9EFAC5F05 /* YahooFinanceClient.swift */; };
+		3B27A56E6BE17FE1732830BE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7589F025E96029E0804E635 /* Models.swift */; };
+		7EDB2E00DD7A37FBAE949B06 /* TiltMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B9BFCC3A62F66DCEC3C96F /* TiltMonitor.swift */; };
+		755AE3459037FBB3D35EB819 /* SCBNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B71A91FCDBDC078FAD1952E5 /* SCBNotifier.swift */; };
+		8F3D172153E999CEC2C520BE /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC38F7B2B2316DCCB030A443 /* KeychainStore.swift */; };
+		1ED831DB5B3AE23CDAFE8833 /* LockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AFBEC0CAC70D3E7150D4D6E /* LockController.swift */; };
+		31D3E650735DA5273E83C1B7 /* BankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DBDB22CB2DBD8698D2B993 /* BankStore.swift */; };
+		B47E4108D0D558695DC779FC /* MarketStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1829D3E7AEF1C1AB8CC6C52F /* MarketStore.swift */; };
+		EBA6ADBC844EE808841AF333 /* SCBTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E9FEBC3657068E52A0BC13 /* SCBTheme.swift */; };
+		B81A955962971BBDA0B814A5 /* CardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B4245A6F393CD8529F22B22 /* CardsView.swift */; };
+		C1E4FD6A1C33DFA0CAAC5501 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB3AFD00E7B846296B5A79A /* Components.swift */; };
+		275C278E600D043E00736DC6 /* ContactsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D273B17E6C4B98BF1C7B5E3 /* ContactsViews.swift */; };
+		F561F4AC40E7AB1B191ABC79 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A00CF9648E127AD22B3BE2 /* HomeView.swift */; };
+		82042A6D4281986F99904C49 /* InvestViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20E420DC54B5705C845F538D /* InvestViews.swift */; };
+		DFC9985579C17A3E93BEB7B5 /* LockViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B05A3B9F9919140A21D425 /* LockViews.swift */; };
+		1220C726B407B22C312B0B49 /* MoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B785491969ADAB46E0B6D2C2 /* MoreViews.swift */; };
+		0DEA314B9C473E3C428CECA3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541CDE42EAA2282798BDCEE0 /* OnboardingView.swift */; };
+		4493E2DA1DD44603E89C022D /* PayFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C18499F36CA618D65A636AD /* PayFlowViews.swift */; };
+		162D836C7C50E6AD190F4643 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7657EE23CC8EEB739B6ECF6F /* RootView.swift */; };
+		C1BD514DCE2B137912869F42 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5498B5CE591C11653DA921E8 /* SplashView.swift */; };
+		00B4F308714164572770C357 /* DER.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388CE05B5AC6CF7A61AC5DB6 /* DER.swift */; };
+		4D701F53FC40BE51860DD991 /* PKCS7Signer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA64FCF4B7C22D6F9C1051A /* PKCS7Signer.swift */; };
+		0F7D0FAF4FDEF221FCE5CB91 /* PassBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32572778FEABAF1D3BC4C288 /* PassBuilder.swift */; };
+		66CD64B13C32BD1E03D6A668 /* WalletPassController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C5FD10CDD7F6E056BA4F921 /* WalletPassController.swift */; };
+		957043C0FBD0AB9D98DE2E4F /* ZipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1846CD27A5F76C0DD5DD20 /* ZipStore.swift */; };
+		A6070B9CF28E71610AA267AE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59DAA59D477A91E75E0468AF /* Assets.xcassets */; };
+		CA091BE243A241E0D23F31BC /* AppleWWDRCAG4.cer in Resources */ = {isa = PBXBuildFile; fileRef = 8260F95C80DA6FE3B0073536 /* AppleWWDRCAG4.cer */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F5BF48AA40CAD7891EB709FC /* SouthernCross.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SouthernCross.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7274934BC2185AAE4E2FA913 /* SouthernCrossApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SouthernCrossApp.swift; sourceTree = "<group>"; };
+		33346B447114E1F8A0E74B82 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		C3B478781C7FE3A3D03A358E /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
+		29484F984A1B99C50175D9BE /* SCBHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SCBHaptics.swift; sourceTree = "<group>"; };
+		8410187ECD8007F9EFAC5F05 /* YahooFinanceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YahooFinanceClient.swift; sourceTree = "<group>"; };
+		A7589F025E96029E0804E635 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		43B9BFCC3A62F66DCEC3C96F /* TiltMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiltMonitor.swift; sourceTree = "<group>"; };
+		B71A91FCDBDC078FAD1952E5 /* SCBNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SCBNotifier.swift; sourceTree = "<group>"; };
+		FC38F7B2B2316DCCB030A443 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		8AFBEC0CAC70D3E7150D4D6E /* LockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockController.swift; sourceTree = "<group>"; };
+		92DBDB22CB2DBD8698D2B993 /* BankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankStore.swift; sourceTree = "<group>"; };
+		1829D3E7AEF1C1AB8CC6C52F /* MarketStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketStore.swift; sourceTree = "<group>"; };
+		E5E9FEBC3657068E52A0BC13 /* SCBTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SCBTheme.swift; sourceTree = "<group>"; };
+		4B4245A6F393CD8529F22B22 /* CardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardsView.swift; sourceTree = "<group>"; };
+		BCB3AFD00E7B846296B5A79A /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		5D273B17E6C4B98BF1C7B5E3 /* ContactsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsViews.swift; sourceTree = "<group>"; };
+		B4A00CF9648E127AD22B3BE2 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		20E420DC54B5705C845F538D /* InvestViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvestViews.swift; sourceTree = "<group>"; };
+		83B05A3B9F9919140A21D425 /* LockViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockViews.swift; sourceTree = "<group>"; };
+		B785491969ADAB46E0B6D2C2 /* MoreViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreViews.swift; sourceTree = "<group>"; };
+		541CDE42EAA2282798BDCEE0 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		7C18499F36CA618D65A636AD /* PayFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayFlowViews.swift; sourceTree = "<group>"; };
+		7657EE23CC8EEB739B6ECF6F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		5498B5CE591C11653DA921E8 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		388CE05B5AC6CF7A61AC5DB6 /* DER.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DER.swift; sourceTree = "<group>"; };
+		FEA64FCF4B7C22D6F9C1051A /* PKCS7Signer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PKCS7Signer.swift; sourceTree = "<group>"; };
+		32572778FEABAF1D3BC4C288 /* PassBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassBuilder.swift; sourceTree = "<group>"; };
+		6C5FD10CDD7F6E056BA4F921 /* WalletPassController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletPassController.swift; sourceTree = "<group>"; };
+		6F1846CD27A5F76C0DD5DD20 /* ZipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipStore.swift; sourceTree = "<group>"; };
+		59DAA59D477A91E75E0468AF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8260F95C80DA6FE3B0073536 /* AppleWWDRCAG4.cer */ = {isa = PBXFileReference; lastKnownFileType = file; path = AppleWWDRCAG4.cer; sourceTree = "<group>"; };
+		770C5B730A8FBE3C009C5372 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B8CB2377DCD775168067D555 /* SouthernCross.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SouthernCross.entitlements; sourceTree = "<group>"; };
+		417F1E64EC6895019CC239AE /* SouthernCross-CarPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SouthernCross-CarPlay.entitlements"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		8D3FC6DB5D0827F168A73277 = {
+			isa = PBXGroup;
+			children = (
+				BB02FE6C4678B79B215868AF /* SouthernCross */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC /* SouthernCross.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BB02FE6C4678B79B215868AF /* SouthernCross */ = {
+			isa = PBXGroup;
+			children = (
+				59DAA59D477A91E75E0468AF /* Assets.xcassets */,
+				887A6F90336FF23D95C3914B /* Resources */,
+				D1D0524B025E57AFFF263442 /* App */,
+				3E9B5D07FBC4B6F3C0E178A4 /* CarPlay */,
+				77D4B98F2D0C70D32D2F294D /* Contacts */,
+				5F77AEAC55D3E8AD7CF25F93 /* Haptics */,
+				C6CBF501CB5E3C6AD994BD0D /* Market */,
+				A1C86A29E589D48EC70B6A32 /* Models */,
+				14E99EDF5C1FDA9DEA908E12 /* Motion */,
+				2646FB40C2F27F2C0CCCC3B8 /* Notifications */,
+				B6510251B6482D8135DC821F /* Security */,
+				84CF25C76D64DAA0B536E4A0 /* Store */,
+				30E55226AA05E8C3B80D9DCF /* Theme */,
+				38DF21AEF4612506D6BE5CBE /* Views */,
+				956F79295B4C03B4560DBD95 /* Wallet */,
+				770C5B730A8FBE3C009C5372 /* Info.plist */,
+				B8CB2377DCD775168067D555 /* SouthernCross.entitlements */,
+				417F1E64EC6895019CC239AE /* SouthernCross-CarPlay.entitlements */,
+			);
+			path = SouthernCross;
+			sourceTree = "<group>";
+		};
+		887A6F90336FF23D95C3914B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8260F95C80DA6FE3B0073536 /* AppleWWDRCAG4.cer */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D1D0524B025E57AFFF263442 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7274934BC2185AAE4E2FA913 /* SouthernCrossApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3E9B5D07FBC4B6F3C0E178A4 /* CarPlay */ = {
+			isa = PBXGroup;
+			children = (
+				33346B447114E1F8A0E74B82 /* CarPlaySceneDelegate.swift */,
+			);
+			path = CarPlay;
+			sourceTree = "<group>";
+		};
+		77D4B98F2D0C70D32D2F294D /* Contacts */ = {
+			isa = PBXGroup;
+			children = (
+				C3B478781C7FE3A3D03A358E /* ContactsService.swift */,
+			);
+			path = Contacts;
+			sourceTree = "<group>";
+		};
+		5F77AEAC55D3E8AD7CF25F93 /* Haptics */ = {
+			isa = PBXGroup;
+			children = (
+				29484F984A1B99C50175D9BE /* SCBHaptics.swift */,
+			);
+			path = Haptics;
+			sourceTree = "<group>";
+		};
+		C6CBF501CB5E3C6AD994BD0D /* Market */ = {
+			isa = PBXGroup;
+			children = (
+				8410187ECD8007F9EFAC5F05 /* YahooFinanceClient.swift */,
+			);
+			path = Market;
+			sourceTree = "<group>";
+		};
+		A1C86A29E589D48EC70B6A32 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A7589F025E96029E0804E635 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		14E99EDF5C1FDA9DEA908E12 /* Motion */ = {
+			isa = PBXGroup;
+			children = (
+				43B9BFCC3A62F66DCEC3C96F /* TiltMonitor.swift */,
+			);
+			path = Motion;
+			sourceTree = "<group>";
+		};
+		2646FB40C2F27F2C0CCCC3B8 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				B71A91FCDBDC078FAD1952E5 /* SCBNotifier.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		B6510251B6482D8135DC821F /* Security */ = {
+			isa = PBXGroup;
+			children = (
+				FC38F7B2B2316DCCB030A443 /* KeychainStore.swift */,
+				8AFBEC0CAC70D3E7150D4D6E /* LockController.swift */,
+			);
+			path = Security;
+			sourceTree = "<group>";
+		};
+		84CF25C76D64DAA0B536E4A0 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				92DBDB22CB2DBD8698D2B993 /* BankStore.swift */,
+				1829D3E7AEF1C1AB8CC6C52F /* MarketStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		30E55226AA05E8C3B80D9DCF /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				E5E9FEBC3657068E52A0BC13 /* SCBTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		38DF21AEF4612506D6BE5CBE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4B4245A6F393CD8529F22B22 /* CardsView.swift */,
+				BCB3AFD00E7B846296B5A79A /* Components.swift */,
+				5D273B17E6C4B98BF1C7B5E3 /* ContactsViews.swift */,
+				B4A00CF9648E127AD22B3BE2 /* HomeView.swift */,
+				20E420DC54B5705C845F538D /* InvestViews.swift */,
+				83B05A3B9F9919140A21D425 /* LockViews.swift */,
+				B785491969ADAB46E0B6D2C2 /* MoreViews.swift */,
+				541CDE42EAA2282798BDCEE0 /* OnboardingView.swift */,
+				7C18499F36CA618D65A636AD /* PayFlowViews.swift */,
+				7657EE23CC8EEB739B6ECF6F /* RootView.swift */,
+				5498B5CE591C11653DA921E8 /* SplashView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		956F79295B4C03B4560DBD95 /* Wallet */ = {
+			isa = PBXGroup;
+			children = (
+				388CE05B5AC6CF7A61AC5DB6 /* DER.swift */,
+				FEA64FCF4B7C22D6F9C1051A /* PKCS7Signer.swift */,
+				32572778FEABAF1D3BC4C288 /* PassBuilder.swift */,
+				6C5FD10CDD7F6E056BA4F921 /* WalletPassController.swift */,
+				6F1846CD27A5F76C0DD5DD20 /* ZipStore.swift */,
+			);
+			path = Wallet;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* SouthernCross */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F73C88801A9277A07427D77 /* Build configuration list for PBXNativeTarget "SouthernCross" */;
+			buildPhases = (
+				F2AB5FB218DA8B84623F4557 /* Sources */,
+				55B558C7EF820E6E00E5993B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SouthernCross;
+			packageProductDependencies = (
+			);
+			productName = SouthernCross;
+			productReference = F5BF48AA40CAD7891EB709FC /* SouthernCross.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = B4448865DEAC1A50EE1EA400 /* Build configuration list for PBXProject "SouthernCross" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8D3FC6DB5D0827F168A73277;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* SouthernCross */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		55B558C7EF820E6E00E5993B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6070B9CF28E71610AA267AE /* Assets.xcassets in Resources */,
+				CA091BE243A241E0D23F31BC /* AppleWWDRCAG4.cer in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F2AB5FB218DA8B84623F4557 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BF35CEB394B7B3FB8BAC86B /* SouthernCrossApp.swift in Sources */,
+				BF9D15558474FC0799445193 /* CarPlaySceneDelegate.swift in Sources */,
+				BC83ECE9193104267271D1F0 /* ContactsService.swift in Sources */,
+				B3CBBC4B68A0C2D80087A2CE /* SCBHaptics.swift in Sources */,
+				2CF6958BE9B54326A894C846 /* YahooFinanceClient.swift in Sources */,
+				3B27A56E6BE17FE1732830BE /* Models.swift in Sources */,
+				7EDB2E00DD7A37FBAE949B06 /* TiltMonitor.swift in Sources */,
+				755AE3459037FBB3D35EB819 /* SCBNotifier.swift in Sources */,
+				8F3D172153E999CEC2C520BE /* KeychainStore.swift in Sources */,
+				1ED831DB5B3AE23CDAFE8833 /* LockController.swift in Sources */,
+				31D3E650735DA5273E83C1B7 /* BankStore.swift in Sources */,
+				B47E4108D0D558695DC779FC /* MarketStore.swift in Sources */,
+				EBA6ADBC844EE808841AF333 /* SCBTheme.swift in Sources */,
+				B81A955962971BBDA0B814A5 /* CardsView.swift in Sources */,
+				C1E4FD6A1C33DFA0CAAC5501 /* Components.swift in Sources */,
+				275C278E600D043E00736DC6 /* ContactsViews.swift in Sources */,
+				F561F4AC40E7AB1B191ABC79 /* HomeView.swift in Sources */,
+				82042A6D4281986F99904C49 /* InvestViews.swift in Sources */,
+				DFC9985579C17A3E93BEB7B5 /* LockViews.swift in Sources */,
+				1220C726B407B22C312B0B49 /* MoreViews.swift in Sources */,
+				0DEA314B9C473E3C428CECA3 /* OnboardingView.swift in Sources */,
+				4493E2DA1DD44603E89C022D /* PayFlowViews.swift in Sources */,
+				162D836C7C50E6AD190F4643 /* RootView.swift in Sources */,
+				C1BD514DCE2B137912869F42 /* SplashView.swift in Sources */,
+				00B4F308714164572770C357 /* DER.swift in Sources */,
+				4D701F53FC40BE51860DD991 /* PKCS7Signer.swift in Sources */,
+				0F7D0FAF4FDEF221FCE5CB91 /* PassBuilder.swift in Sources */,
+				66CD64B13C32BD1E03D6A668 /* WalletPassController.swift in Sources */,
+				957043C0FBD0AB9D98DE2E4F /* ZipStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FA9139DD8B03E3F922556BF8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FFE2104CCFAB79205AC64460 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		5300D7EBF50D2A4907AFFF78 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_ENTITLEMENTS = SouthernCross/SouthernCross.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SouthernCross/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					CarPlay,
+					"-framework",
+					PassKit,
+					"-framework",
+					Contacts,
+					"-framework",
+					ContactsUI,
+					"-framework",
+					LocalAuthentication,
+					"-framework",
+					Security,
+					"-framework",
+					Charts,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.southerncross;
+				PRODUCT_NAME = SouthernCross;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6A9C4D09739760F1345B2D45 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_ENTITLEMENTS = SouthernCross/SouthernCross.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SouthernCross/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					CarPlay,
+					"-framework",
+					PassKit,
+					"-framework",
+					Contacts,
+					"-framework",
+					ContactsUI,
+					"-framework",
+					LocalAuthentication,
+					"-framework",
+					Security,
+					"-framework",
+					Charts,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.dylanlang.southerncross;
+				PRODUCT_NAME = SouthernCross;
+				SDKROOT = iphoneos;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B4448865DEAC1A50EE1EA400 /* Build configuration list for PBXProject "SouthernCross" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA9139DD8B03E3F922556BF8 /* Debug */,
+				FFE2104CCFAB79205AC64460 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1F73C88801A9277A07427D77 /* Build configuration list for PBXNativeTarget "SouthernCross" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5300D7EBF50D2A4907AFFF78 /* Debug */,
+				6A9C4D09739760F1345B2D45 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

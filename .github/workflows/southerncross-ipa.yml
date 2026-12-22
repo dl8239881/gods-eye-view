@@ -1,0 +1,56 @@
+name: Southern Cross unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "southerncross-ios/**"
+      - ".github/workflows/southerncross-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build unsigned SouthernCross.ipa
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Build and package IPA
+        working-directory: southerncross-ios
+        run: |
+          chmod +x scripts/build-ipa.sh
+          ./scripts/build-ipa.sh "$PWD/build/SouthernCross.ipa"
+          ls -lh build/SouthernCross.ipa
+          unzip -l build/SouthernCross.ipa | head
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SouthernCross-unsigned-ipa
+          path: southerncross-ios/build/SouthernCross.ipa
+          if-no-files-found: error
+
+  simulator:
+    name: Simulator screenshots
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Boot simulator, exercise screens, capture shots
+        working-directory: southerncross-ios
+        run: |
+          chmod +x scripts/simulator-screenshots.sh
+          ./scripts/simulator-screenshots.sh "$PWD/screenshots"
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: SouthernCross-screenshots
+          path: southerncross-ios/screenshots
+          if-no-files-found: error

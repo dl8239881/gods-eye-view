@@ -1,0 +1,12 @@
+build/
+DerivedData/
+*.ipa
+*.pkpass
+xcuserdata/
+.DS_Store
+screenshots/
+tools/pass-out/
+tools/*.p12
+tools/*.pem
+tools/*.cer
+!SouthernCross/Resources/AppleWWDRCAG4.cer
